@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-27
 **Feature**: App version 0.1.1 and the GitHub release that records the base-9.1 analytics pin
-**Status**: Active
+**Status**: Superseded by `.grok/guides/RELEASE_0_1_2.md`
 **Related Plan**: `.grok/plans/BUMP_VERSION_0_1_1.md`
 
 ## 1. Overview
@@ -82,3 +82,4 @@
 | Date | Author | Change |
 |------|--------|--------|
 | 2026-11-27 | Grok | Initial guide for the 0.1.1 version bump (`3a974d0`) and release |
+| 2026-12-01 | Grok | Marked superseded by `.grok/guides/RELEASE_0_1_2.md` |
