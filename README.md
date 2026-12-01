@@ -89,7 +89,7 @@ The server listens on port `5000` by default. Set `ENVIRONMENT=dev` to enable Fl
 | `zeus.scope_credentials` | Basic-auth user and `password_env` for `bucket/scope` (`demo_1`, `ZEUS_PASSWORD`) |
 | `zeus.auth_mode` | `basic`, unless `ZEUS_AUTH_MODE` is set |
 | `llm.api_key_env` | Env var **name** for the LLM key (`LLM_API_KEY`). The key stays in `.env` |
-| `llm.base_url` / `llm.model` | `https://api.x.ai/v1` and `grok-4-1-fast-non-reasoning`, unless `LLM_BASE_URL` / `LLM_MODEL` are set |
+| `llm.base_url` / `llm.model` | `https://api.x.ai/v1` and `grok-4.5-latest`, unless `LLM_BASE_URL` / `LLM_MODEL` are set |
 | `settings.mode` | `analytics`, unless `ZEUS_MODE` is set |
 | `target` | `travel-sample` / `_default` / `_default` |
 | `client_floor` | Must be `client-floor-6.1`. Floor-5 fails closed and the agent runs with no Zeus verbs. |
@@ -113,7 +113,8 @@ Copy `.env.example`. Compose `ZEUS_URL` overrides the file. `python-dotenv` does
 | `ZEUS_PASSWORD` | empty | Basic-auth password. Set in `.env` only |
 | `LLM_API_KEY` | empty | **Required** LLM key. Set in `.env`, not in `config.json` |
 | `LLM_BASE_URL` | `https://api.x.ai/v1` | Provider base URL |
-| `LLM_MODEL` | `grok-4-1-fast-non-reasoning` | Model for that base URL |
+| `LLM_MODEL` | `grok-4.5-latest` | Model for that base URL |
+| `LLM_REASONING_EFFORT` | `low` | Overrides `llm.reasoning_effort`. An empty value leaves the client default `low` |
 | `HOST` | `0.0.0.0` | Listen host for `python -m travel_planner` |
 | `PORT` | `5000` | HTTP listen port (Compose publishes host **5050**) |
 | `ZEUS_CLIENT_CONFIG_DIR` | project root | Directory containing `config.json` |
@@ -157,7 +158,7 @@ Query `debug=true` (same as `/?debug=true`) sets `rewind=true` on that Zeus turn
     { "name": "Santorini", "description": "…", "image": "…" }
   ],
   "trace": { "tool_calls": […] },
-  "model": "grok-4-1-fast-non-reasoning",
+  "model": "grok-4.5-latest",
   "provider": "grok",
   "rewind": true
 }
