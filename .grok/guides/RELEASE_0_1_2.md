@@ -76,10 +76,11 @@
   - `1f63f69` — ZD-36 pass reasoning_effort only when the file or env sets it
   - `fea95a0` — ZD-36 document grok-4.5-latest as the sample model
   - `d02b9ab` — Merge pull request #11
+  - `e080539` — Bump TravelPlan to 0.1.2
 - **Pull requests**:
   - [#11](https://github.com/Koten-ai-org/demo_travel_sample/pull/11) — ZD-36 wire reasoning_effort from config and env
 
 ## 7. Changelog
 | Date | Author | Change |
 |------|--------|--------|
-| 2026-12-01 | Grok | Initial guide for the 0.1.2 version bump and release |
+| 2026-12-01 | Grok | Initial guide for the 0.1.2 version bump (`e080539`) and release |
