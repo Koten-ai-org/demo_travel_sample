@@ -1,0 +1,21 @@
+# Development: pull requests and pushes to main.
+# Image tag on the runner is travel-planner:ci. Nothing is pushed.
+name: Development
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: development-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    with:
+      image_tag: travel-planner:ci

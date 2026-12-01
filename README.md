@@ -195,7 +195,10 @@ demo_travel_sample/
 │   └── static/               # CSS, JS (trace widget is CDN latest, not vendored)
 ├── data/
 │   └── chat_requests/        # vendored pin chat_request_analytics_base-9.1.json; load path travel-sample__default/chat_request_analytics_v2.json
-├── tests/                    # Pytest suite
+├── tests/                    # Pytest suite (tests/e2e is the Playwright smoke)
+├── docs/WORKFLOWS.md         # How Development and Release run on GitHub
+├── .github/workflows/        # development.yml, release.yml, check.yml
+├── .github/actions/          # setup-workspace: client checkout and Python 3.12
 ├── .env.example              # Copy to .env; set LLM_API_KEY and ZEUS_PASSWORD
 ├── config.json               # Secret-free runtime document
 ├── docker-compose.yml
@@ -204,6 +207,12 @@ demo_travel_sample/
 ```
 
 ## Development
+
+### CI
+
+Pull requests and `main` run the **Development** workflow: unit tests, a Playwright smoke of the search page, and a Docker image tagged `travel-planner:ci`. Pushing a tag such as `0.1.3` runs **Release**, which repeats those checks, tags the image `travel-planner:<tag>`, and opens the GitHub release when the package version matches the tag.
+
+How the jobs, the smoke server, and the publish script work is in [docs/WORKFLOWS.md](docs/WORKFLOWS.md).
 
 ### Tracer widget (CDN latest)
 

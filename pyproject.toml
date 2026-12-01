@@ -35,9 +35,10 @@ travel_planner = ["templates/*", "static/*", "static/**/*"]
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra"
+addopts = "-ra --ignore=tests/e2e"
 markers = [
     "integration: tests that require live Zeus or LLM services",
+    "e2e: browser tests; need pytest-playwright and Chromium",
 ]
 
 [tool.coverage.run]
