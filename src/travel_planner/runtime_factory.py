@@ -244,6 +244,9 @@ def build_runtime_config(
     model = str(provider.get("model") or (models[0] if models else "grok-4-1-fast-non-reasoning"))
     if env_model := _env_text("LLM_MODEL"):
         model = env_model
+    reasoning_effort = str(provider.get("reasoning_effort") or "").strip()
+    if env_effort := _env_text("LLM_REASONING_EFFORT"):
+        reasoning_effort = env_effort
     api_key_env = _api_key_env(provider, provider_id)
     base_url = str(provider.get("base_url") or "https://api.x.ai/v1")
     if env_base := _env_text("LLM_BASE_URL"):
@@ -316,6 +319,7 @@ def build_runtime_config(
             model=model,
             api_key_env=api_key_env,
             timeout_s=float(provider.get("timeout_s") or 120.0),
+            **({"reasoning_effort": reasoning_effort} if reasoning_effort else {}),
         ),
         settings=ClientSettings(
             mode=mode,

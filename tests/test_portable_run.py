@@ -59,7 +59,7 @@ def test_env_contract_keeps_secrets_out_of_committed_json() -> None:
     assert "HOST=0.0.0.0" in example
     assert "PORT=5000" in example
     assert "LLM_BASE_URL=https://api.x.ai/v1" in example
-    assert "LLM_MODEL=grok-4-1-fast-non-reasoning" in example
+    assert "LLM_MODEL=grok-4.5-latest" in example
     assert "\nZEUS_PASSWORD=\n" in example or example.endswith("ZEUS_PASSWORD=\n") or "ZEUS_PASSWORD=\n" in example
     assert "LLM_API_KEY=\n" in example or example.endswith("LLM_API_KEY=")
     for line in example.splitlines():
@@ -76,7 +76,7 @@ def test_env_contract_keeps_secrets_out_of_committed_json() -> None:
     assert "password_env" not in config["zeus"]
     assert config["zeus"]["auth_mode"] == "basic"
     assert config["llm"]["base_url"] == "https://api.x.ai/v1"
-    assert config["llm"]["model"] == "grok-4-1-fast-non-reasoning"
+    assert config["llm"]["model"] == "grok-4.5-latest"
     assert config["llm"]["api_key_env"] == "LLM_API_KEY"
     assert config["settings"]["mode"] == "analytics"
     assert config["settings"]["durable_sessions"] is True

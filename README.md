@@ -114,6 +114,7 @@ Copy `.env.example`. Compose `ZEUS_URL` overrides the file. `python-dotenv` does
 | `LLM_API_KEY` | empty | **Required** LLM key. Set in `.env`, not in `config.json` |
 | `LLM_BASE_URL` | `https://api.x.ai/v1` | Provider base URL |
 | `LLM_MODEL` | `grok-4-1-fast-non-reasoning` | Model for that base URL |
+| `LLM_REASONING_EFFORT` | `low` | Overrides `llm.reasoning_effort`. An empty value leaves the client default `low` |
 | `HOST` | `0.0.0.0` | Listen host for `python -m travel_planner` |
 | `PORT` | `5000` | HTTP listen port (Compose publishes host **5050**) |
 | `ZEUS_CLIENT_CONFIG_DIR` | project root | Directory containing `config.json` |

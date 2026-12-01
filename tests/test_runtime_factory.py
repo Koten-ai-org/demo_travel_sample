@@ -25,6 +25,7 @@ _ENV_OVERRIDES = (
     "ZEUS_PASSWORD",
     "LLM_BASE_URL",
     "LLM_MODEL",
+    "LLM_REASONING_EFFORT",
     "LLM_API_KEY",
     "ZEUS_CLIENT_FLOOR",
 )
@@ -149,6 +150,34 @@ def test_env_overrides_file_identity_target_and_llm(tmp_path, monkeypatch):
     assert rt_cfg.settings.mode == "search"
     assert rt_cfg.llm.base_url == "https://llm.example/v1"
     assert rt_cfg.llm.model == "grok-test"
+
+
+def test_reasoning_effort_from_file(tmp_path, monkeypatch):
+    cfg = _travel_config(tmp_path)
+    cfg["llm"]["reasoning_effort"] = "high"
+    _isolate_env(monkeypatch)
+
+    rt_cfg = build_runtime_config(raw=cfg, profile="development")
+    assert rt_cfg.llm.reasoning_effort == "high"
+
+
+def test_reasoning_effort_env_overrides_file(tmp_path, monkeypatch):
+    cfg = _travel_config(tmp_path)
+    cfg["llm"]["reasoning_effort"] = "high"
+    _isolate_env(monkeypatch)
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "medium")
+
+    rt_cfg = build_runtime_config(raw=cfg, profile="development")
+    assert rt_cfg.llm.reasoning_effort == "medium"
+
+
+def test_reasoning_effort_omitted_uses_client_default(tmp_path, monkeypatch):
+    cfg = _travel_config(tmp_path)
+    assert "reasoning_effort" not in cfg["llm"]
+    _isolate_env(monkeypatch)
+
+    rt_cfg = build_runtime_config(raw=cfg, profile="development")
+    assert rt_cfg.llm.reasoning_effort == "low"
 
 
 def test_json_secrets_are_not_read(tmp_path, monkeypatch):
