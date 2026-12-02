@@ -1,5 +1,7 @@
 # TravelPlan
 
+[![Release](https://github.com/Koten-ai-org/demo_travel_sample/actions/workflows/release.yml/badge.svg)](https://github.com/Koten-ai-org/demo_travel_sample/actions/workflows/release.yml)
+
 A demo travel search app that combines natural-language queries with the [Zeus Engine](https://github.com/koten-ai) and an LLM agent loop. Describe where you want to go in plain English and get destination recommendations backed by real Zeus `travel-sample` data.
 
 Built with **Flask**, **Tailwind CSS**, and **DaisyUI** on the frontend, using [`kotenai-zeus-client` **2.5.4**](https://github.com/koten-ai/zeus_client_python) from the sibling `../zeus_client_python` repo for the Zeus agent loop (boot gate: 2.5.x family, ZCP-113 hub-join-v1).
