@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-01
 **Feature**: App version 0.1.2 and the GitHub release that records configurable reasoning effort
-**Status**: Active
+**Status**: Superseded by `.grok/guides/RELEASE_0_1_3.md`
 **Related Plan**: `.grok/plans/BUMP_VERSION_0_1_2.md`
 
 ## 1. Overview
@@ -84,3 +84,4 @@
 | Date | Author | Change |
 |------|--------|--------|
 | 2026-12-01 | Grok | Initial guide for the 0.1.2 version bump (`e080539`) and release |
+| 2026-12-02 | agent | Marked superseded by `.grok/guides/RELEASE_0_1_3.md` |

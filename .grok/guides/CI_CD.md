@@ -45,7 +45,7 @@
   2. `pip install -e ".[dev]"`
   3. For the browser job only: `pip install pytest-playwright && python -m playwright install --with-deps chromium`
 - **Configuration**: `pyproject.toml` `addopts` is `-ra --ignore=tests/e2e`. `pytest tests/e2e` still collects that directory.
-- **Verification**: `pytest -q` passes without a browser. The browser command in section 4 passes after Chromium is installed. `RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.2` prints a version match. On GitHub, `Development` is green on a pull request. `Release` is green on a new version tag.
+- **Verification**: `pytest -q` passes without a browser. The browser command in section 4 passes after Chromium is installed. `RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.3` prints a version match. On GitHub, `Development` is green on a pull request. `Release` is green on a new version tag.
 
 ## 4. How to Use
 - **Primary workflow**:
@@ -65,11 +65,11 @@
   # Image name used on pull requests and on main
   docker build -f demo_travel_sample/Dockerfile -t travel-planner:ci .
 
-  # Image name used when Release runs on tag 0.1.2
-  docker build -f demo_travel_sample/Dockerfile -t travel-planner:0.1.2 .
+  # Image name used when Release runs on tag 0.1.3
+  docker build -f demo_travel_sample/Dockerfile -t travel-planner:0.1.3 .
 
   # Confirm the working tree version matches a tag. Does not call GitHub.
-  RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.2
+  RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.3
 
   # Push a release tag once main is green and the version strings match
   git tag 0.1.3
