@@ -14,7 +14,7 @@
 - **High-level flow**:
   1. `Development` calls `check.yml` with image tag `travel-planner:ci`.
   2. `Release` calls `check.yml` with image tag `travel-planner:<tag>`, then `scripts/publish_github_release.sh`.
-  3. Each check job checks out this repo at `demo_travel_sample/`, then [`.github/actions/setup-workspace`](../../.github/actions/setup-workspace/action.yml) checks out `Koten-ai-org/zeus_client_python` at `zeus_client_ref` (`v2.5.6`) and selects Python 3.12.
+  3. Each check job checks out this repo at `demo_travel_sample/`, then [`.github/actions/setup-workspace`](../../.github/actions/setup-workspace/action.yml) checks out `Koten-ai-org/zeus_client_python` at `zeus_client_ref` (`v2.5.6`). Unit tests and the Playwright smoke also select Python 3.12. The image job sets `setup_python` to false so the pip cache post-step does not run.
   4. `unit` installs `.[dev]` and runs `pytest -q`. Default `addopts` ignores `tests/e2e`.
   5. `playwright` installs `pytest-playwright` and Chromium, then runs `tests/e2e`. The fixture starts `python -m travel_planner` with `ZEUS_URL` on a closed local port. Tests stub CDN hosts and mock `POST /api/search`.
   6. `image` builds from the parent of those two checkouts and applies the caller's image tag. The tag stays on the runner.
@@ -133,3 +133,4 @@
 | 2026-12-01 | agent | Split Development and Release. Release publishes the GitHub release after the checks pass |
 | 2026-12-01 | agent | Added `docs/WORKFLOWS.md` and a README link that explain how the two workflows run |
 | 2026-12-01 | agent | Shared client checkout and Python setup. Playwright job runs `pytest tests/e2e -q` |
+| 2026-12-02 | agent | Image job skips Python setup so an empty pip cache does not fail the check |

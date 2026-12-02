@@ -73,8 +73,10 @@ jobs:
         with:
           path: demo_travel_sample
 
-      - name: Set up client and Python
+      - name: Check out client
         uses: ./demo_travel_sample/.github/actions/setup-workspace
+        with:
+          setup_python: "false"
 
       - name: Build image
         env:

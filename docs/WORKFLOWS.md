@@ -92,7 +92,7 @@ On this tree that prints a match for `0.1.2`. A different number exits 1.
 
 File: [`.github/workflows/check.yml`](../.github/workflows/check.yml). It runs only when Development or Release calls it (`workflow_call`). It does not start on its own.
 
-Each job checks out this repo at `demo_travel_sample/`, then runs [`.github/actions/setup-workspace`](../.github/actions/setup-workspace/action.yml). That action checks out the client and selects Python 3.12. The workspace looks like this:
+Each job checks out this repo at `demo_travel_sample/`, then runs [`.github/actions/setup-workspace`](../.github/actions/setup-workspace/action.yml). That action checks out the client. Unit tests and the Playwright smoke also select Python 3.12. The image job sets `setup_python` to false: it never runs pip, and a pip cache with no install fails the job after the image is built. The workspace looks like this:
 
 ```text
 $GITHUB_WORKSPACE/
@@ -102,7 +102,7 @@ $GITHUB_WORKSPACE/
 
 `pyproject.toml` depends on `kotenai-zeus-client @ file:../zeus_client_python`. From `demo_travel_sample/`, that path is the sibling checkout. The action's `zeus_client_ref` input defaults to `v2.5.6`. The app accepts any `2.5.x` client. Bump that default when this sample moves off `v2.5.6`.
 
-Python is 3.12, the same major as `Dockerfile`. The image job uses the same action and does not `pip install`.
+Python is 3.12 for the test jobs, the same major as `Dockerfile`. The image job checks out the client and does not set up Python.
 
 ### Unit tests
 
