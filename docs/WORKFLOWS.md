@@ -83,10 +83,10 @@ The image file is not uploaded. The runner deletes it when the job ends.
 Check a version match without publishing:
 
 ```bash
-RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.2
+RELEASE_CHECK_ONLY=1 bash scripts/publish_github_release.sh 0.1.3
 ```
 
-On this tree that prints a match for `0.1.2`. A different number exits 1.
+On this tree that prints a match for `0.1.3`. A different number exits 1.
 
 ## Shared checks
 
