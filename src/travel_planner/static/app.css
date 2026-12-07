@@ -420,6 +420,13 @@ body.is-chat .search-input:focus {
 /* Concept A3: start promo tiles, then chat on the right and half-size tiles on the left. */
 .hero .search-hint { color: rgba(255, 255, 255, 0.75); }
 .search-hint { color: #a8a29e; }
+.search-hint a.github-hint {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.hero .search-hint a.github-hint { color: #fff; }
 
 .promo-row {
   width: 100%;
@@ -469,7 +476,53 @@ body.is-chat .search-input:focus {
 }
 #start-panel .hero-content { padding-top: 0; padding-bottom: 0; }
 #start-panel h1 { margin-bottom: 0.35rem; }
-#start-panel .hero-content p.text-lg { margin-bottom: 1rem; }
+#start-panel .hero-content p.text-lg { margin-bottom: 0.75rem; }
+.demo-note {
+  display: inline-block;
+  margin: 0 auto 1rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.source-line {
+  position: fixed;
+  z-index: 35;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.48);
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: #fff;
+}
+.source-line a { color: #fff; font-weight: 700; text-underline-offset: 0.14em; }
+.source-line a.github-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 0.45rem;
+  padding: 0.28rem 0.7rem 0.28rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: #24292f;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: -0.15rem;
+}
+.source-line a.github-badge:hover { background: #1b1f23; }
+.source-line a.github-badge svg { display: block; }
+body.is-chat .source-line { display: none; }
 .chat-split {
   display: flex;
   min-height: 0;
@@ -778,6 +831,7 @@ button.mini-tile:focus-visible {
 }
 .composer-dock .search-box { max-width: none; }
 .composer-dock .search-hint { color: #44403c; }
+.composer-dock .search-hint a.github-hint { color: #24292f; }
 
 .turn { margin-bottom: 0.9rem; }
 .turn-who { font-size: 0.7rem; color: #a8a29e; margin-bottom: 0.15rem; }

@@ -23,6 +23,14 @@ def test_index_renders(flask_client):
     assert b"/static/zeus_client_chat_trace.js" not in response.data
     assert b'<textarea' in response.data
     assert b'id="searchInput"' in response.data
+    assert b"4 days in Paris" in response.data
+    assert b"hotels in London" in response.data
+    assert b"Plan me a 3 day trip to LA" in response.data
+    assert b"Tokyo" not in response.data
+    assert b"For demonstration purposes only. Dummy data only." in response.data
+    assert b"https://github.com/Koten-ai-org/demo_travel_sample" in response.data
+    assert b'class="github-badge"' in response.data
+    assert b"BSD-3-Clause" in response.data
     assert b'id="promo-tiles"' in response.data
     assert b'id="chat-log"' in response.data
     assert b'id="chat-history"' in response.data
@@ -31,6 +39,11 @@ def test_index_renders(flask_client):
     assert b'id="tile-view-map"' in response.data
     assert b"leaflet@1.9.4" in response.data
     assert b"Shift+Enter" in response.data
+    shift = response.data.find(b"Shift+Enter for a new line")
+    github = response.data.find(b'href="https://github.com/Koten-ai-org/demo_travel_sample"', shift)
+    powered = response.data.find(b"Powered by Zeus", github)
+    assert shift != -1 and github != -1 and powered != -1
+    assert shift < github < powered
     assert b'id="search-btn-cancel"' in response.data
     assert b"search-btn-ring" in response.data
     assert b"search-btn-stop" in response.data
