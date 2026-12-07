@@ -81,7 +81,20 @@ def live_server() -> Iterator[str]:
 
 @pytest.fixture(autouse=True)
 def _stub_external_assets(page) -> None:
-    """Answer CDN scripts locally so the smoke does not depend on third parties."""
+    """Answer CDN scripts locally so the smoke does not depend on third parties.
+
+    Tailwind is one of those scripts. The page uses its ``hidden`` utility, so
+    the stub keeps that one rule. The rest of the layout comes from ``app.css``.
+    """
+    page.add_init_script(
+        """
+        document.addEventListener('DOMContentLoaded', () => {
+          const style = document.createElement('style');
+          style.textContent = '.hidden{display:none !important}';
+          document.head.appendChild(style);
+        });
+        """
+    )
 
     def fulfill(route) -> None:
         route.fulfill(status=200, body="", content_type="text/plain")
@@ -94,3 +107,11 @@ def _stub_external_assets(page) -> None:
         "https://koten-static-cdn.nyc3.cdn.digitaloceanspaces.com/**",
     ):
         page.route(pattern, fulfill)
+
+
+@pytest.fixture(autouse=True)
+def _stub_place(page) -> None:
+    """Keep tile lookups off the closed Zeus port. A later route can replace this."""
+    from tests.e2e.support import fulfill_place_ok
+
+    page.route("**/api/place", fulfill_place_ok)
