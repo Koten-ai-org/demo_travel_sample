@@ -44,6 +44,11 @@ def test_index_renders(flask_client):
     powered = response.data.find(b"Powered by Zeus", github)
     assert shift != -1 and github != -1 and powered != -1
     assert shift < github < powered
+    title_at = response.data.find(b'id="chat-thread-title"')
+    history_at = response.data.find(b'id="history-toggle"')
+    plus_at = response.data.find(b'id="new-chat-btn"')
+    assert title_at != -1 and history_at != -1 and plus_at != -1
+    assert title_at < history_at < plus_at
     assert b'id="search-btn-cancel"' in response.data
     assert b"search-btn-ring" in response.data
     assert b"search-btn-stop" in response.data
@@ -72,6 +77,8 @@ def test_place_script_opens_lightbox_from_a_tile():
     assert "kindFromDoc" in src
     assert "pinColor" in src
     assert "askAboutOpenPlace" in src
+    assert "share-tip" in src
+    assert "data-share-net" in src
     assert "data-next-query" in src
     assert "nextSteps" in src
 

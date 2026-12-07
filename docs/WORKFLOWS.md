@@ -123,18 +123,17 @@ Passing `tests/e2e` collects that directory even though a plain `pytest` ignores
 
 `tests/e2e/conftest.py` starts `python -m travel_planner` on `127.0.0.1` and a free port. It sets `ZEUS_URL` to another free port where nothing is listening. Startup still runs catalog sync because `config.json` has `chat_requests_sync.on_startup` true. That sync fails immediately on the closed port, the server logs the failure, and then it listens. The fixture waits until `GET /api/health` returns 200, up to 45 seconds. The process log is included in the error when the server does not become ready.
 
-The page loads Tailwind, DaisyUI, jsnview, and the trace widget from CDNs. The smoke stubs those hosts with an empty 200 response so a CDN outage does not fail the job. Styles and the trace panel are not what this job checks.
+The page loads Tailwind, DaisyUI, jsnview, and the trace widget from CDNs. The smoke stubs those hosts with an empty 200 response so a CDN outage does not fail the job. The stub also adds the Tailwind rule `.hidden { display: none }`, because the history menu and the toast use that class. The trace panel is not what this job checks.
 
-`tests/e2e/test_search_page.py` drives Chromium:
+`tests/e2e/` drives Chromium. Search replies and place lookups are fulfilled in the browser, so the job needs no `LLM_API_KEY` and no Zeus engine. `conftest.py` answers `POST /api/place` with a small place document. A test that needs a miss registers its own `**/api/place` route afterwards. Leaflet is not loaded, so the map check expects the "Map did not load" note.
 
-| Test | What it checks |
+| File | What it checks |
 |------|----------------|
-| `test_search_page_shows_offline_zeus` | Heading "Where to next?", `#searchInput`, `#search-btn`, and the label `Zeus: Offline` |
-| `test_empty_submit_does_not_call_search` | Clicking search with an empty box does not request `/api/search` |
-| `test_search_renders_mocked_summary` | A mocked `POST /api/search` body is shown in `#summary-text` |
-| `test_debug_page_posts_search_with_debug_query` | `/?debug=true` posts to `/api/search?debug=true` |
-
-The mock is fulfilled inside the browser. `run_search` does not run, so the job needs no `LLM_API_KEY` and no Zeus engine.
+| `test_search_page.py` | Offline Zeus, an empty submit, a mocked answer in `.turn-assist`, and `/?debug=true` posting `?debug=true` |
+| `test_homepage.py` | Dummy-data note, Paris / London / LA examples, the GitHub badge, the BSD-3-Clause link, hint order, and a 390px window |
+| `test_chat.py` | The chat search body, Shift+Enter, a failed search that stays home, next-step follow-ups, saved history, the title / History / + bar, new chat, and the logo returning home |
+| `test_places.py` | Hotel and Landmark tiles in one column, the lightbox, Ask about this, Escape, a place that does not open, and the map note |
+| `test_share.py` | The share tooltip, each popup URL, and copy |
 
 ### Docker image
 

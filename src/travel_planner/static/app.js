@@ -989,7 +989,7 @@
         + '<div class="you-bubble">' + escapeHtml(turn.query) + "</div>"
         + '<div class="turn-who">assistant</div>'
         + '<div class="turn-assist' + active + '" data-turn-id="' + escapeAttr(turn.id) + '">'
-        + '<button type="button" class="share-btn" data-share="' + escapeAttr(turn.id) + '">Share</button>'
+        + shareBarHtml(turn.id)
         + '<div class="assist-body">' + renderAnswerHtml(turn.answer) + "</div>"
         + nextStepsHtml(turn)
         + "</div></article>";
@@ -1319,25 +1319,78 @@
     window.setTimeout(() => toast.classList.add("hidden"), 2200);
   }
 
-  async function shareTurn(id) {
+  function shareGlyph(path) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + path + '"/></svg>';
+  }
+
+  function shareBarHtml(turnId) {
+    const id = escapeAttr(turnId);
+    const icon = (net, label, path) => {
+      return '<button type="button" class="share-icon share-' + net + '" data-share-net="' + net
+        + '" data-share-id="' + id + '" title="' + escapeAttr(label)
+        + '" aria-label="' + escapeAttr(label) + '">' + shareGlyph(path) + "</button>";
+    };
+    return '<div class="share-wrap">'
+      + '<button type="button" class="share-btn" aria-expanded="false" aria-label="Share this reply">Share</button>'
+      + '<div class="share-tip" role="menu">'
+      + icon("facebook", "Facebook", "M15.1 8.5h-2.2V7.2c0-.6.4-.7.7-.7h1.5V4.5h-2c-2.2 0-3.1 1.6-3.1 3.1v.9H8.2V11h1.8v8h3v-8h2.2l.3-2.5z")
+      + icon("x", "X", "M14.7 4h2.4l-5.2 6 6.1 8h-4.8l-3.8-4.9L5.6 18H3.2l5.6-6.4L3 4h4.9l3.4 4.5L14.7 4zm-.8 12.6h1.3L8.2 5.3H6.8l7.1 11.3z")
+      + icon("linkedin", "LinkedIn", "M6.5 9H4V20h2.5V9zM5.2 4C4.3 4 3.6 4.7 3.6 5.6S4.3 7.2 5.2 7.2 6.8 6.5 6.8 5.6 6.1 4 5.2 4zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6-1 0-1.6.7-1.9 1.4-.1.2-.1.6-.1.9V20H11V9h2.4v1.5c.4-.7 1.3-1.8 3.2-1.8 2.3 0 4 1.5 4 4.8V20z")
+      + icon("pinterest", "Pinterest", "M12 3C7.6 3 4.5 6.2 4.5 10.6c0 3.2 1.8 5.6 4.5 5.6.6 0 1.2-.3 1.5-.8l.6-2.2c.1-.4 0-.7-.3-.9-.6-.7-1-1.6-1-2.6 0-3.3 2.5-6.3 6.5-6.3 3.5 0 5.5 2.1 5.5 5 0 3.8-1.7 7-4.2 7-1.4 0-2.4-1.1-2.1-2.5.4-1.6 1.1-3.4 1.1-4.5 0-1-.6-1.9-1.7-1.9-1.4 0-2.5 1.4-2.5 3.3 0 1.2.4 2 .4 2l-1.6 6.8c-.3 1.3-.1 2.9-.1 3.1 0 .1.1.1.2 0 .2-.3 2.2-3 2.8-5.6.4.8 1.6 1.4 2.8 1.4 4.2 0 7.2-3.8 7.2-8.6C20.1 5.7 16.6 3 12 3z")
+      + icon("telegram", "Telegram", "M21 5.3 3.4 12.1c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4 1.7 5.3c.2.6.1.9.7.9.4 0 .6-.2.9-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.3-.5-1.9-1.4-1.5zM8.3 14.2l9.3-5.9c.5-.3.9-.1.5.2l-7.6 6.9-.3 3.2-1.9-4.4z")
+      + icon("whatsapp", "WhatsApp", "M12 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 21l4.8-1.2A8.8 8.8 0 1 0 12 3.2zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.7-3.2-3.8-3.3-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .5.4.2.6.7 2 .7 2.1.1.2 0 .3-.1.5l-.3.4c-.1.2-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.4-.6c.2-.2.3-.2.6-.1l1.8.8c.2.1.4.2.4.3.1.3 0 .8-.2 1.1z")
+      + icon("email", "Email", "M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11zm1.6.2 7.4 5.1 7.4-5.1H4.6zM19.5 8l-7.5 5.2L4.5 8v9.5h15V8z")
+      + icon("copy", "Copy", "M8 7V4.5A1.5 1.5 0 0 1 9.5 3h9A1.5 1.5 0 0 1 20 4.5v9a1.5 1.5 0 0 1-1.5 1.5H16v2.5A1.5 1.5 0 0 1 14.5 19h-9A1.5 1.5 0 0 1 4 17.5v-9A1.5 1.5 0 0 1 5.5 7H8zm1.5 0h5A1.5 1.5 0 0 1 16 8.5V13h2.5v-8.5h-9V7zM5.5 8.5v9h9v-9h-9z")
+      + "</div></div>";
+  }
+
+  function sharePayload(id) {
     const turn = turns.find((item) => item.id === id);
-    if (!turn) return;
-    const places = turn.results.map((dest) => dest.title).filter(Boolean).join(", ");
-    const text = `${turn.query}\n\n${turn.answer || ""}${places ? `\n\nPlaces: ${places}` : ""}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "TravelPlan", text });
-        return;
+    if (!turn) return null;
+    const places = (turn.results || []).map((dest) => dest.title).filter(Boolean).join(", ");
+    let text = turn.query + "\n\n" + (turn.answer || "");
+    if (places) text += "\n\nPlaces: " + places;
+    if (text.length > 500) text = text.slice(0, 497).trim() + "…";
+    return {
+      title: "TravelPlan",
+      text: text,
+      url: window.location.origin + window.location.pathname,
+    };
+  }
+
+  function shareUrl(net, payload) {
+    const text = encodeURIComponent(payload.text);
+    const url = encodeURIComponent(payload.url);
+    const title = encodeURIComponent(payload.title);
+    if (net === "facebook") return "https://www.facebook.com/sharer/sharer.php?u=" + url;
+    if (net === "x") return "https://twitter.com/intent/tweet?text=" + text;
+    if (net === "linkedin") return "https://www.linkedin.com/sharing/share-offsite/?url=" + url;
+    if (net === "pinterest") return "https://pinterest.com/pin/create/button/?url=" + url + "&description=" + text;
+    if (net === "telegram") return "https://t.me/share/url?url=" + url + "&text=" + text;
+    if (net === "whatsapp") return "https://wa.me/?text=" + encodeURIComponent(payload.text + "\n" + payload.url);
+    if (net === "email") return "mailto:?subject=" + title + "&body=" + text;
+    return "";
+  }
+
+  async function shareTo(id, net) {
+    const payload = sharePayload(id);
+    if (!payload) return;
+    if (net === "copy") {
+      try {
+        await navigator.clipboard.writeText(payload.text + "\n" + payload.url);
+        showToast("Copied this reply");
+      } catch (_) {
+        showToast("Could not copy this reply");
       }
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
+      return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast("Copied this reply");
-    } catch (_) {
-      showToast("Could not share this reply");
+    const target = shareUrl(net, payload);
+    if (!target) return;
+    if (net === "email") {
+      window.location.href = target;
+      return;
     }
+    window.open(target, "_blank", "noopener,noreferrer");
   }
 
   async function performSearch() {
@@ -1608,9 +1661,20 @@
       if (id) showTurnTiles(id);
     });
     $("chat-log")?.addEventListener("click", (event) => {
-      const share = event.target.closest("[data-share]");
+      const icon = event.target.closest("[data-share-net]");
+      if (icon) {
+        shareTo(icon.dataset.shareId, icon.dataset.shareNet);
+        return;
+      }
+      const share = event.target.closest(".share-btn");
       if (share) {
-        shareTurn(share.dataset.share);
+        const wrap = share.closest(".share-wrap");
+        const open = wrap && wrap.classList.contains("is-open");
+        document.querySelectorAll(".share-wrap.is-open").forEach((el) => el.classList.remove("is-open"));
+        if (wrap && !open) {
+          wrap.classList.add("is-open");
+          share.setAttribute("aria-expanded", "true");
+        }
         return;
       }
       const next = event.target.closest("[data-next-query]");
@@ -1657,6 +1721,13 @@
       toggleThreadMenu();
     });
     document.addEventListener("click", (event) => {
+      if (!event.target.closest(".share-wrap")) {
+        document.querySelectorAll(".share-wrap.is-open").forEach((el) => {
+          el.classList.remove("is-open");
+          const btn = el.querySelector(".share-btn");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
       if (event.target.closest("#history-toggle") || event.target.closest("#chat-thread-menu")) return;
       closeThreadMenu();
     });
