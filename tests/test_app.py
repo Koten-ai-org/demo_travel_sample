@@ -27,6 +27,7 @@ def test_index_renders(flask_client):
     assert b'id="chat-log"' in response.data
     assert b'id="chat-history"' in response.data
     assert b'id="place-lightbox"' in response.data
+    assert b'id="place-ask"' in response.data
     assert b'id="tile-view-map"' in response.data
     assert b"leaflet@1.9.4" in response.data
     assert b"Shift+Enter" in response.data
@@ -57,6 +58,9 @@ def test_place_script_opens_lightbox_from_a_tile():
     assert "mountPlaceMap" in src
     assert "kindFromDoc" in src
     assert "pinColor" in src
+    assert "askAboutOpenPlace" in src
+    assert "data-next-query" in src
+    assert "nextSteps" in src
 
 
 def test_place_rejects_empty(flask_client):

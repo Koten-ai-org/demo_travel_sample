@@ -844,6 +844,141 @@
     persistThreads();
   }
 
+  function clipLabel(text, max) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= max) return clean;
+    const sliced = clean.slice(0, max - 1);
+    const space = sliced.lastIndexOf(" ");
+    const base = space > 8 ? sliced.slice(0, space) : sliced;
+    return base.trim() + "…";
+  }
+
+  function activeTurn() {
+    return turns.find((turn) => turn.id === activeTurnId) || turns[turns.length - 1] || null;
+  }
+
+  function questionForPlace(name, kind) {
+    const turn = activeTurn();
+    const places = (turn && turn.results) || [];
+    const hotel = places.find((dest) => placeKind(dest) === "Hotel" && dest.title && dest.title !== name);
+    const other = places.find((dest) => dest.title && dest.title !== name);
+    if (hotel) return "How do I get from " + name + " to " + hotel.title + "?";
+    if (other) return "How do I get from " + name + " to " + other.title + "?";
+    if (canonicalKind(kind) === "Hotel") return "What is it like to stay at " + name + ", and what is nearby?";
+    return "Tell me more about " + name + " and the best way to visit.";
+  }
+
+  function nextSteps(turn) {
+    const places = ((turn && turn.results) || []).filter((dest) => dest && dest.title);
+    const hotel = places.find((dest) => placeKind(dest) === "Hotel");
+    const spot = places.find((dest) => dest.title && dest !== hotel);
+    const topic = clipLabel(turn && turn.query, 90);
+    const steps = [];
+    if (hotel && spot) {
+      steps.push({
+        label: "Get there",
+        query: "How do I get from " + spot.title + " to " + hotel.title + "?",
+      });
+    } else if (places.length >= 2) {
+      steps.push({
+        label: "Get there",
+        query: "How do I get from " + places[0].title + " to " + places[1].title + "?",
+      });
+    }
+    if (places.length) {
+      const list = places.slice(0, 4).map((dest) => dest.title).join(", ");
+      steps.push({
+        label: "Plan the day",
+        query: "Plan a walking order for " + list + ".",
+      });
+    } else if (topic) {
+      steps.push({
+        label: "Plan the day",
+        query: "Turn this into a one-day plan: " + topic,
+      });
+    }
+    const focus = spot || hotel || places[0];
+    if (focus) {
+      steps.push({
+        label: "More about " + clipLabel(focus.title, 28),
+        query: "Tell me more about " + focus.title + ": what to see, when to go, and what to skip.",
+      });
+    } else if (topic) {
+      steps.push({
+        label: "Add a hotel",
+        query: "Suggest a hotel that fits this trip: " + topic,
+      });
+    }
+    if (steps.length < 3 && topic) {
+      steps.push({
+        label: "What to skip",
+        query: "What should I skip if I only have one day for this: " + topic + "?",
+      });
+    }
+    if (steps.length < 3) {
+      steps.push({
+        label: "A quieter pick",
+        query: "Which of these is quieter, and which should I skip if time is short?",
+      });
+    }
+    const seen = {};
+    const unique = [];
+    steps.forEach((step) => {
+      if (!step.query || seen[step.query]) return;
+      seen[step.query] = true;
+      unique.push(step);
+    });
+    return unique.slice(0, 3);
+  }
+
+  function nextStepButtons(turn) {
+    return nextSteps(turn).map((step) => {
+      return '<button type="button" class="next-step" data-next-query="' + escapeAttr(step.query)
+        + '" title="' + escapeAttr(step.query) + '">' + escapeHtml(step.label) + "</button>";
+    }).join("");
+  }
+
+  function nextStepsHtml(turn) {
+    const buttons = nextStepButtons(turn);
+    if (!buttons) return "";
+    return '<div class="next-steps" role="group" aria-label="Next steps"><span class="next-steps-label">Next</span>'
+      + buttons + "</div>";
+  }
+
+  function refreshNextSteps(turn) {
+    if (!turn) return;
+    const host = document.querySelector('.turn-assist[data-turn-id="' + turn.id + '"] .next-steps');
+    if (!host) return;
+    host.innerHTML = '<span class="next-steps-label">Next</span>' + nextStepButtons(turn);
+  }
+
+  function useComposer(text, send) {
+    const query = String(text || "").trim();
+    if (!query || isSearchBusy()) return;
+    const input = $("searchInput");
+    if (!input) return;
+    enterChatMode();
+    input.disabled = false;
+    input.value = query;
+    autosizeSearchInput();
+    input.focus();
+    try {
+      input.setSelectionRange(query.length, query.length);
+    } catch (_) {}
+    if (send) performSearch();
+  }
+
+  function askAboutOpenPlace() {
+    const title = $("place-title");
+    const kindEl = $("place-kind");
+    const name = (title && title.textContent ? title.textContent : "").trim();
+    const kind = (kindEl && kindEl.textContent ? kindEl.textContent : "").trim();
+    if (!name || name === "Place") return;
+    const question = questionForPlace(name, kind);
+    closePlace();
+    useComposer(question, false);
+  }
+
   function renderChat() {
     const log = $("chat-log");
     if (!log) return;
@@ -856,6 +991,7 @@
         + '<div class="turn-assist' + active + '" data-turn-id="' + escapeAttr(turn.id) + '">'
         + '<button type="button" class="share-btn" data-share="' + escapeAttr(turn.id) + '">Share</button>'
         + '<div class="assist-body">' + renderAnswerHtml(turn.answer) + "</div>"
+        + nextStepsHtml(turn)
         + "</div></article>";
     });
     if (pending) {
@@ -1026,6 +1162,7 @@
       dest.docKey = data.doc_key;
     }
     if (tileView === "list") updateTileBadges(turn);
+    refreshNextSteps(turn);
   }
 
   async function renderTileMap() {
@@ -1126,6 +1263,7 @@
       factsFor(turn).then(() => {
         if (activeTurnId !== turn.id) return;
         if (tileView === "list") updateTileBadges(turn);
+        refreshNextSteps(turn);
         persistThreads();
       });
     }
@@ -1470,9 +1608,14 @@
       if (id) showTurnTiles(id);
     });
     $("chat-log")?.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-share]");
-      if (!btn) return;
-      shareTurn(btn.dataset.share);
+      const share = event.target.closest("[data-share]");
+      if (share) {
+        shareTurn(share.dataset.share);
+        return;
+      }
+      const next = event.target.closest("[data-next-query]");
+      if (!next) return;
+      useComposer(next.dataset.nextQuery, true);
     });
 
     document.querySelector("#brand-home")?.addEventListener("click", (event) => {
@@ -1500,6 +1643,7 @@
     });
     $("place-close")?.addEventListener("click", closePlace);
     $("place-backdrop")?.addEventListener("click", closePlace);
+    $("place-ask")?.addEventListener("click", askAboutOpenPlace);
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const box = $("place-lightbox");
