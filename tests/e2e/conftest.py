@@ -89,6 +89,8 @@ def _stub_external_assets(page) -> None:
     for pattern in (
         "https://cdn.tailwindcss.com/**",
         "https://cdn.jsdelivr.net/**",
+        "https://unpkg.com/**",
+        "https://*.tile.openstreetmap.org/**",
         "https://koten-static-cdn.nyc3.cdn.digitaloceanspaces.com/**",
     ):
         page.route(pattern, fulfill)

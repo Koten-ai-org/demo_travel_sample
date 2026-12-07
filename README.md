@@ -14,7 +14,7 @@ Built with **Flask**, **Tailwind CSS**, and **DaisyUI** on the frontend, using [
 - **LLM + Zeus agent loop** — An LLM orchestrates Zeus V2 verbs (`search`, `find`, `pipeline`, etc.) against the `travel-sample._default` scope.
 - **Destination cards** — Results are extracted from Zeus tool traces, with a markdown answer parser as fallback when the model returns prose instead of structured rows.
 - **Zeus trace panel** — CDN **zeus_client_chat_trace `latest`** inspector. Open the app with `?debug=true` and use the lightning toggle (bottom-left). That same query also opts the search turn into Zeus rewind (`?rewind=true` on verbs; JSON `"rewind": true` on session hops). Hub Analysis Prompt **sent** tiles need `?debug=true` + durable sessions + the 2.5.4 client pin.
-- **Multi-provider LLM support** — Configure xAI Grok or OpenAI (extensible via `config.json`).
+- **Multi-provider LLM support** — Default is Inception Mercury on the OpenAI-compatible API. xAI Grok and OpenAI stay available via `config.json`.
 - **Docker-ready** — One-command deployment with hot-reload volumes for local development.
 
 ## How It Works
@@ -91,7 +91,7 @@ The server listens on port `5000` by default. Set `ENVIRONMENT=dev` to enable Fl
 | `zeus.scope_credentials` | Basic-auth user and `password_env` for `bucket/scope` (`demo_1`, `ZEUS_PASSWORD`) |
 | `zeus.auth_mode` | `basic`, unless `ZEUS_AUTH_MODE` is set |
 | `llm.api_key_env` | Env var **name** for the LLM key (`LLM_API_KEY`). The key stays in `.env` |
-| `llm.base_url` / `llm.model` | `https://api.x.ai/v1` and `grok-4.5-latest`, unless `LLM_BASE_URL` / `LLM_MODEL` are set |
+| `llm.base_url` / `llm.model` | `https://api.inceptionlabs.ai/v1` and `mercury-3`, unless `LLM_BASE_URL` / `LLM_MODEL` are set |
 | `settings.mode` | `analytics`, unless `ZEUS_MODE` is set |
 | `target` | `travel-sample` / `_default` / `_default` |
 | `client_floor` | Must be `client-floor-6.1`. Floor-5 fails closed and the agent runs with no Zeus verbs. |
@@ -114,8 +114,8 @@ Copy `.env.example`. Compose `ZEUS_URL` overrides the file. `python-dotenv` does
 | `ZEUS_USERNAME` | `demo_1` | Basic-auth user. Overrides the active scope credential when set |
 | `ZEUS_PASSWORD` | empty | Basic-auth password. Set in `.env` only |
 | `LLM_API_KEY` | empty | **Required** LLM key. Set in `.env`, not in `config.json` |
-| `LLM_BASE_URL` | `https://api.x.ai/v1` | Provider base URL |
-| `LLM_MODEL` | `grok-4.5-latest` | Model for that base URL |
+| `LLM_BASE_URL` | `https://api.inceptionlabs.ai/v1` | Provider base URL |
+| `LLM_MODEL` | `mercury-3` | Model for that base URL |
 | `LLM_REASONING_EFFORT` | `low` | Overrides `llm.reasoning_effort`. An empty value leaves the client default `low` |
 | `HOST` | `0.0.0.0` | Listen host for `python -m travel_planner` |
 | `PORT` | `5000` | HTTP listen port (Compose publishes host **5050**) |
@@ -160,8 +160,8 @@ Query `debug=true` (same as `/?debug=true`) sets `rewind=true` on that Zeus turn
     { "name": "Santorini", "description": "…", "image": "…" }
   ],
   "trace": { "tool_calls": […] },
-  "model": "grok-4.5-latest",
-  "provider": "grok",
+  "model": "mercury-3",
+  "provider": "inception",
   "rewind": true
 }
 ```

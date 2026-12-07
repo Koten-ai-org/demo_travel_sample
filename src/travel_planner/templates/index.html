@@ -11,14 +11,15 @@
       width: 100%;
     }
   </style>
-  <link rel="stylesheet" href="/static/app.css" />
+  <link rel="stylesheet" href="/static/app.css?v=20261207-pins" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 </head>
 <body class="bg-base-100 font-sans">
   <!-- Navbar -->
   <div class="navbar relative bg-base-100 shadow-sm border-b">
     <div class="max-w-7xl mx-auto w-full px-4 flex items-center">
       <div class="navbar-start">
-        <a href="/" class="flex items-center gap-3">
+        <a href="/" id="brand-home" class="flex items-center gap-3">
           <div class="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-white text-2xl font-bold">✈️</div>
           <div>
             <span class="text-2xl font-bold text-primary">TravelPlan</span>
@@ -47,15 +48,18 @@
     </div>
   </div>
 
-  <!-- Hero Search -->
-  <div class="hero hero-bg min-h-[480px] py-12 text-white">
+  <div id="error-alert" class="alert alert-error max-w-7xl mx-auto mt-6 px-4 hidden" role="alert"></div>
+
+  <div id="stage">
+  <section id="start-panel" class="hero hero-bg min-h-[520px] py-12 text-white">
     <div class="hero-content text-center w-full max-w-6xl mx-auto px-6">
       <div class="w-full">
         <h1 class="text-5xl font-bold mb-2 tracking-tight">Where to next?</h1>
         <p class="text-lg mb-8 opacity-90">Find your perfect adventure with AI-powered search</p>
 
-        <div class="search-box relative mx-auto">
-          <form id="search-form" class="relative">
+        <div id="composer-home" class="search-box relative mx-auto">
+          <form id="search-form">
+            <div class="relative">
             <textarea
               id="searchInput"
               name="query"
@@ -84,27 +88,51 @@
                 <span class="search-btn-stop"></span>
               </span>
             </button>
+            </div>
+            <div class="search-hint text-xs mt-3 text-center">
+              Enter to search • Shift+Enter for a new line • Powered by Zeus{% if zeus_client_version %} • v{{ zeus_client_version }}{% endif %}
+            </div>
           </form>
-          <div class="text-xs opacity-70 mt-3 text-center">
-            Enter to search • Shift+Enter for a new line • Powered by Zeus{% if zeus_client_version %} • v{{ zeus_client_version }}{% endif %}
-          </div>
         </div>
+
+        <div id="promo-tiles" class="promo-row" aria-hidden="true">
+          <div class="promo-tile"><span class="promo-av">W</span><span><strong>A long walk</strong><small>Promo placeholder</small></span></div>
+          <div class="promo-tile"><span class="promo-av">Q</span><span><strong>A quiet inn</strong><small>Promo placeholder</small></span></div>
+          <div class="promo-tile"><span class="promo-av">C</span><span><strong>A city landmark</strong><small>Promo placeholder</small></span></div>
+          <div class="promo-tile"><span class="promo-av">H</span><span><strong>A harbor stay</strong><small>Promo placeholder</small></span></div>
+        </div>
+        <p class="promo-note">These are not results. They introduce the tiles.</p>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="error-alert" class="alert alert-error max-w-7xl mx-auto mt-6 px-4 hidden" role="alert"></div>
-
-  <div id="summary-block" class="max-w-7xl mx-auto px-4 mt-6 hidden">
-    <div class="alert alert-info shadow-sm">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span id="summary-text"></span>
+  <section id="chat-panel" class="chat-split">
+    <aside class="tile-rail" aria-label="Places for the reply in view">
+      <h2 class="tile-rail-title">Places for the reply in view</h2>
+      <p id="tile-rail-sub" class="tile-rail-sub">Send a search to see places</p>
+      <div class="tile-view" role="group" aria-label="Place view">
+        <button type="button" id="tile-view-list" aria-pressed="true">List</button>
+        <button type="button" id="tile-view-map" aria-pressed="false">Map</button>
+      </div>
+      <div id="tile-grid" class="tile-grid"></div>
+      <div id="tile-map" class="tile-map hidden" aria-label="Map of these places"></div>
+      <p id="tile-map-note" class="tile-map-note hidden"></p>
+      <p id="tile-map-legend" class="tile-map-legend hidden"></p>
+    </aside>
+    <div class="chat-col">
+      <div class="chat-bar">
+        <button type="button" id="new-chat-btn" class="chat-bar-btn chat-bar-plus" aria-label="New chat" title="New chat">+</button>
+        <button type="button" id="history-toggle" class="chat-bar-btn" aria-expanded="false" aria-controls="chat-thread-menu">History</button>
+        <span id="chat-thread-title" class="chat-thread-title">New chat</span>
+        <div id="chat-thread-menu" class="chat-thread-menu hidden"></div>
+      </div>
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div id="composer-dock" class="composer-dock"></div>
     </div>
+  </section>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="max-w-7xl mx-auto px-4 py-8 hidden">
     <div class="flex flex-col lg:flex-row gap-8">
       <!-- Filters Sidebar -->
       <!-- <div class="lg:w-72 flex-shrink-0">
@@ -190,12 +218,34 @@
     </div>
   </div>
 
+  <aside id="chat-history" class="chat-history hidden" aria-label="Your chats">
+    <h2>Your chats</h2>
+    <div id="chat-history-list"></div>
+  </aside>
+
+  <div id="place-lightbox" class="place-lightbox hidden" aria-hidden="true">
+    <button type="button" id="place-backdrop" class="place-backdrop" aria-label="Close place"></button>
+    <div class="place-panel" role="dialog" aria-modal="true" aria-labelledby="place-title">
+      <div class="place-panel-bar">
+        <div>
+          <p id="place-kind" class="place-kind"></p>
+          <h2 id="place-title">Place</h2>
+        </div>
+        <button type="button" id="place-close" class="place-close" aria-label="Close">×</button>
+      </div>
+      <div id="place-body" class="place-body"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast toast-bottom toast-end z-[70] hidden">
     <div class="alert alert-success text-sm py-2"><span id="toast-msg"></span></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/jsnview@3.0.0/dist/index.min.js"></script>
-  <script src="/static/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/static/app.js?v=20261207-pins"></script>
   <script>
     window.ZeusTraceConfig = {
       toolOrder: {{ tool_order | tojson }},

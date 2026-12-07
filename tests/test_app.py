@@ -23,6 +23,12 @@ def test_index_renders(flask_client):
     assert b"/static/zeus_client_chat_trace.js" not in response.data
     assert b'<textarea' in response.data
     assert b'id="searchInput"' in response.data
+    assert b'id="promo-tiles"' in response.data
+    assert b'id="chat-log"' in response.data
+    assert b'id="chat-history"' in response.data
+    assert b'id="place-lightbox"' in response.data
+    assert b'id="tile-view-map"' in response.data
+    assert b"leaflet@1.9.4" in response.data
     assert b"Shift+Enter" in response.data
     assert b'id="search-btn-cancel"' in response.data
     assert b"search-btn-ring" in response.data
@@ -39,6 +45,44 @@ def test_search_script_wires_in_flight_cancel():
     assert "cancelSearch" in src
     assert 'toggle("btn-error", busy)' in src
     assert "search-btn-spinner" not in src
+
+
+def test_place_script_opens_lightbox_from_a_tile():
+    script = Path(__file__).resolve().parents[1] / "src" / "travel_planner" / "static" / "app.js"
+    src = script.read_text(encoding="utf-8")
+    assert "/api/place" in src
+    assert "data-place" in src
+    assert "place-lightbox" in src
+    assert "setTileView" in src
+    assert "mountPlaceMap" in src
+    assert "kindFromDoc" in src
+    assert "pinColor" in src
+
+
+def test_place_rejects_empty(flask_client):
+    response = flask_client.post("/api/place", json={})
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Choose a place"
+
+
+def test_place_returns_the_document(flask_client, monkeypatch):
+    monkeypatch.setattr(
+        "travel_planner.app.fetch_place",
+        lambda body: {
+            "name": "Kube Hotel",
+            "entity_type": "Hotel",
+            "description": "Stylish",
+            "fields": [{"label": "City", "value": "Paris"}],
+        },
+    )
+    response = flask_client.post(
+        "/api/place",
+        json={"name": "Kube Hotel", "entity_type": "Hotel"},
+    )
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["name"] == "Kube Hotel"
+    assert body["fields"][0]["value"] == "Paris"
 
 
 def test_search_rejects_empty_query(flask_client):
