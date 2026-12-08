@@ -10,7 +10,9 @@ Built with **Flask**, **Tailwind CSS**, and **DaisyUI** on the frontend, using [
 
 ## Features
 
-- **Natural-language search** — Ask for destinations by vibe, budget, region, or activity (e.g. *"warm beaches in Europe under $2000"*).
+- **Natural-language search** — Ask for destinations by vibe, budget, region, or activity (e.g. *"warm beaches in Europe under $2000"*). The empty box shows three examples: “4 days in Paris, mid-range hotels in London”, “Plan me a 3 day trip to LA”, and “What flights are there to Paris?”.
+- **Big chat** — A search keeps the same box and opens a thread with your question, the answer, and place tiles. History and New chat sit on the bar. The logo returns to the start page.
+- **Places** — Tiles can switch between a list and a map. A tile opens the place, and Ask about this continues the thread.
 - **LLM + Zeus agent loop** — An LLM orchestrates Zeus V2 verbs (`search`, `find`, `pipeline`, etc.) against the `travel-sample._default` scope.
 - **Destination cards** — Results are extracted from Zeus tool traces, with a markdown answer parser as fallback when the model returns prose instead of structured rows.
 - **Zeus trace panel** — CDN **zeus_client_chat_trace `latest`** inspector. Open the app with `?debug=true` and use the lightning toggle (bottom-left). That same query also opts the search turn into Zeus rewind (`?rewind=true` on verbs; JSON `"rewind": true` on session hops). Hub Analysis Prompt **sent** tiles need `?debug=true` + durable sessions + the 2.5.4 client pin.
@@ -212,7 +214,7 @@ demo_travel_sample/
 
 ### CI
 
-Pull requests and `main` run the **Development** workflow: unit tests, a Playwright smoke of the search page, and a Docker image tagged `travel-planner:ci`. Pushing a tag such as `0.1.3` runs **Release**, which repeats those checks, tags the image `travel-planner:<tag>`, and opens the GitHub release when the package version matches the tag.
+Pull requests and `main` run the **Development** workflow: unit tests, a Playwright smoke of the homepage, big chat, places, and share sheet, and a Docker image tagged `travel-planner:ci`. Pushing a tag such as `0.1.3` runs **Release**, which repeats those checks, tags the image `travel-planner:<tag>`, and opens the GitHub release when the package version matches the tag.
 
 How the jobs, the smoke server, and the publish script work is in [docs/WORKFLOWS.md](docs/WORKFLOWS.md).
 

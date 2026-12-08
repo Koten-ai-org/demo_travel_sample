@@ -24,6 +24,10 @@ def test_search_examples_use_cities_in_the_inventory(page: Page, live_server: st
     assert "4 days in Paris" in placeholder
     assert "hotels in London" in placeholder
     assert "Plan me a 3 day trip to LA" in placeholder
+    assert "What flights are there to Paris?" in placeholder
+    assert placeholder.index("Plan me a 3 day trip to LA") < placeholder.index(
+        "What flights are there to Paris?"
+    )
     assert "Tokyo" not in placeholder
     assert "Shibuya" not in placeholder
 

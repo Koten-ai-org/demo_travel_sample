@@ -130,7 +130,7 @@ The page loads Tailwind, DaisyUI, jsnview, and the trace widget from CDNs. The s
 | File | What it checks |
 |------|----------------|
 | `test_search_page.py` | Offline Zeus, an empty submit, a mocked answer in `.turn-assist`, and `/?debug=true` posting `?debug=true` |
-| `test_homepage.py` | Dummy-data note, Paris / London / LA examples, the GitHub badge, the BSD-3-Clause link, hint order, and a 390px window |
+| `test_homepage.py` | Dummy-data note, Paris / London / LA / flights-to-Paris examples, the GitHub badge, the BSD-3-Clause link, hint order, and a 390px window |
 | `test_chat.py` | The chat search body, Shift+Enter, a failed search that stays home, next-step follow-ups, saved history, the title / History / + bar, new chat, and the logo returning home |
 | `test_places.py` | Hotel and Landmark tiles in one column, the lightbox, Ask about this, Escape, a place that does not open, and the map note |
 | `test_share.py` | The share tooltip, each popup URL, and copy |

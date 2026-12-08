@@ -26,6 +26,7 @@ def test_index_renders(flask_client):
     assert b"4 days in Paris" in response.data
     assert b"hotels in London" in response.data
     assert b"Plan me a 3 day trip to LA" in response.data
+    assert b"What flights are there to Paris?" in response.data
     assert b"Tokyo" not in response.data
     assert b"For demonstration purposes only. Dummy data only." in response.data
     assert b"https://github.com/Koten-ai-org/demo_travel_sample" in response.data
