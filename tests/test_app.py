@@ -50,11 +50,24 @@ def test_index_renders(flask_client):
     plus_at = response.data.find(b'id="new-chat-btn"')
     assert title_at != -1 and history_at != -1 and plus_at != -1
     assert title_at < history_at < plus_at
+    assert b'id="wait-mosaic"' in response.data
     assert b'id="search-btn-cancel"' in response.data
     assert b"search-btn-ring" in response.data
     assert b"search-btn-stop" in response.data
     assert b"search-btn-spinner" not in response.data
     assert f"v{zeus_client.__version__}".encode() in response.data
+
+
+def test_wait_mosaic_is_atmosphere_during_search():
+    script = Path(__file__).resolve().parents[1] / "src" / "travel_planner" / "static" / "app.js"
+    src = script.read_text(encoding="utf-8")
+    assert "setWaitMosaic" in src
+    assert "is-waiting" in src
+    assert "A few places while we look." in src
+    assert "Looking through Zeus" in src
+    assert 'matchMedia("(prefers-reduced-motion: reduce)")' in src
+    assert "WAIT_SLOTS = 15" in src
+    assert "tile-grid" not in src[src.find("function setWaitMosaic"):src.find("function setSearchBusy")]
 
 
 def test_search_script_wires_in_flight_cancel():

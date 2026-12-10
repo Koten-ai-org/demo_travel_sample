@@ -810,6 +810,104 @@ button.mini-tile:focus-visible {
   background-size: cover;
   background-position: center;
   opacity: 0.28;
+  transition: opacity 0.6s ease;
+}
+.chat-col.is-waiting::before { opacity: 0; }
+
+/* Waiting board. Atmosphere only — these cards are not search results. */
+.chat-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-col.is-waiting .chat-log {
+  flex: 0 1 auto;
+  max-height: 38%;
+}
+.wait-mosaic {
+  flex: 0 0 0px;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0 0.45rem;
+  background: #f5f5f4;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: flex-basis 0.6s ease, opacity 0.6s ease, padding 0.6s ease;
+}
+.chat-col.is-waiting .wait-mosaic {
+  flex: 1 1 auto;
+  padding: 0.45rem;
+  opacity: 1;
+}
+.wait-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0.7rem;
+  overflow: hidden;
+  perspective: 700px;
+}
+.wait-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.wait-card.is-flip .wait-face { animation: wait-flip 0.9s ease; }
+.wait-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.wait-photo.is-show { opacity: 1; }
+.wait-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+}
+.wait-name {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.32rem;
+  color: #fff;
+  font-size: clamp(0.68rem, 1.5vh, 0.95rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.chat-col.is-waiting .turn-who {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.86);
+  color: #44403c;
+}
+.mosaic-caption { color: #57534e; font-size: 0.82rem; }
+@keyframes wait-flip {
+  0% { transform: rotateY(0deg); }
+  46% { transform: rotateY(90deg); }
+  54% { transform: rotateY(90deg); }
+  100% { transform: rotateY(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-col::before,
+  .wait-mosaic,
+  .wait-photo { transition: none; }
+  .wait-card.is-flip { animation: none; }
 }
 .chat-log,
 .composer-dock { position: relative; z-index: 1; }

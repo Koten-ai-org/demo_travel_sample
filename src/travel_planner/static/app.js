@@ -16,6 +16,42 @@
   let threads = [];
   let activeThreadKey = null;
   const HISTORY_KEY = "travelplan.threads.v1";
+  const WAIT_SLOTS = 15;
+  const WAIT_STEP_MS = 1100;
+  const WAIT_FLIP_EVERY = 4;
+  // Atmosphere only. These photos are not search results and stay out of the place rail.
+  const WAIT_PLACES = [
+    { name: "Lysefjord", id: 1015, wash: "#0c4a6e" },
+    { name: "Sedona", id: 1016, wash: "#9a3412" },
+    { name: "Isle of Skye", id: 1018, wash: "#3f6212" },
+    { name: "Storm coast", id: 1019, wash: "#1e3a5f" },
+    { name: "Annapurna", id: 1036, wash: "#334155" },
+    { name: "Forest falls", id: 1039, wash: "#14532d" },
+    { name: "Neuschwanstein", id: 1040, wash: "#1e3a8a" },
+    { name: "Yosemite", id: 1043, wash: "#3f6212" },
+    { name: "Chicago", id: 1067, wash: "#7c2d12" },
+    { name: "Alpine lake", id: 128, wash: "#155e75" },
+    { name: "The gorge", id: 15, wash: "#1f2937" },
+    { name: "High Alps", id: 29, wash: "#334155" },
+    { name: "Santorini", id: 49, wash: "#0369a1" },
+    { name: "Summit", id: 54, wash: "#1d4ed8" },
+    { name: "Chambord", id: 142, wash: "#44403c" },
+    { name: "Bruges", id: 164, wash: "#0f766e" },
+    { name: "Harbor", id: 211, wash: "#155e75" },
+    { name: "Key West", id: 244, wash: "#0e7490" },
+    { name: "New York", id: 274, wash: "#1e1b4b" },
+    { name: "Rome", id: 322, wash: "#9a3412" },
+    { name: "Paris", id: 318, wash: "#44403c" },
+    { name: "San Francisco", id: 392, wash: "#9a3412" },
+    { name: "Canoe lake", id: 1011, wash: "#0e7490" },
+    { name: "Above the clouds", id: 416, wash: "#7c2d12" },
+    { name: "Zermatt", id: 866, wash: "#1e3a8a" },
+    { name: "Still water", id: 380, wash: "#a16207" },
+  ];
+  let waitShown = new Set();
+  let waitTimer = 0;
+  let waitGen = 0;
+  let waitFlips = 0;
 
   const TYPE_KEYWORDS = {
     beach: ["beach", "coast", "island", "tropical", "surf", "ocean", "sea"],
@@ -243,6 +279,149 @@
     return searchController != null;
   }
 
+  function waitPhoto(id) {
+    return "https://picsum.photos/id/" + id + "/800/600";
+  }
+
+  function shufflePlaces(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const swap = copy[i];
+      copy[i] = copy[j];
+      copy[j] = swap;
+    }
+    return copy;
+  }
+
+  function waitCardHtml(place) {
+    return '<div class="wait-card" data-name="' + escapeAttr(place.name) + '" style="background:' + place.wash + '">'
+      + '<div class="wait-face">'
+      + '<img class="wait-photo is-show" alt="" src="' + waitPhoto(place.id) + '">'
+      + '<img class="wait-photo" alt="">'
+      + '<span class="wait-scrim"></span>'
+      + '<span class="wait-name">' + escapeHtml(place.name) + "</span>"
+      + "</div></div>";
+  }
+
+  function fillWaitMosaic() {
+    const root = $("wait-mosaic");
+    if (!root) return;
+    const deck = shufflePlaces(WAIT_PLACES).slice(0, WAIT_SLOTS);
+    waitShown = new Set(deck.map((place) => place.name));
+    root.innerHTML = deck.map(waitCardHtml).join("");
+  }
+
+  function haltWaitMotion() {
+    waitGen += 1;
+    if (waitTimer) {
+      window.clearInterval(waitTimer);
+      waitTimer = 0;
+    }
+  }
+
+  function waitMotionReduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function startWaitMotion() {
+    haltWaitMotion();
+    if (waitMotionReduced()) return;
+    const gen = waitGen;
+    waitTimer = window.setInterval(() => {
+      if (gen !== waitGen) return;
+      advanceWaitCard(gen);
+    }, WAIT_STEP_MS);
+  }
+
+  function applyWaitName(card, place) {
+    card.dataset.name = place.name;
+    card.style.background = place.wash;
+    const name = card.querySelector(".wait-name");
+    if (name) name.textContent = place.name;
+  }
+
+  function finishWaitCard(card) {
+    card.classList.remove("is-changing", "is-flip");
+  }
+
+  function swapWaitCard(card, place, gen, flip) {
+    const loader = new Image();
+    loader.onload = () => {
+      if (gen !== waitGen || !card.isConnected) return;
+      if (flip) {
+        card.classList.add("is-flip");
+        window.setTimeout(() => {
+          if (gen !== waitGen || !card.isConnected) return;
+          const shown = card.querySelector(".wait-photo.is-show");
+          if (shown) shown.src = loader.src;
+          applyWaitName(card, place);
+        }, 430);
+        window.setTimeout(() => {
+          if (gen !== waitGen || !card.isConnected) return;
+          finishWaitCard(card);
+        }, 920);
+        return;
+      }
+      const photos = card.querySelectorAll(".wait-photo");
+      const shown = card.querySelector(".wait-photo.is-show") || photos[0];
+      const hidden = photos[0] === shown ? photos[1] : photos[0];
+      if (!hidden || !shown) {
+        finishWaitCard(card);
+        return;
+      }
+      hidden.src = loader.src;
+      window.requestAnimationFrame(() => {
+        if (gen !== waitGen || !card.isConnected) return;
+        hidden.classList.add("is-show");
+        shown.classList.remove("is-show");
+        applyWaitName(card, place);
+      });
+      window.setTimeout(() => {
+        if (gen !== waitGen || !card.isConnected) return;
+        finishWaitCard(card);
+      }, 940);
+    };
+    loader.onerror = () => {
+      if (gen !== waitGen || !card.isConnected) return;
+      applyWaitName(card, place);
+      finishWaitCard(card);
+    };
+    loader.src = waitPhoto(place.id);
+  }
+
+  function advanceWaitCard(gen) {
+    const root = $("wait-mosaic");
+    if (!root) return;
+    const cards = Array.from(root.querySelectorAll(".wait-card")).filter((card) => {
+      return !card.classList.contains("is-changing");
+    });
+    if (!cards.length) return;
+    const spare = WAIT_PLACES.filter((place) => !waitShown.has(place.name));
+    if (!spare.length) return;
+    const card = cards[Math.floor(Math.random() * cards.length)];
+    const next = spare[Math.floor(Math.random() * spare.length)];
+    waitShown.delete(card.dataset.name || "");
+    waitShown.add(next.name);
+    card.classList.add("is-changing");
+    waitFlips += 1;
+    swapWaitCard(card, next, gen, waitFlips % WAIT_FLIP_EVERY === 0);
+  }
+
+  function setWaitMosaic(on) {
+    const col = document.querySelector(".chat-col");
+    if (!col) return;
+    if (on) {
+      fillWaitMosaic();
+      col.classList.add("is-waiting");
+      startWaitMotion();
+      return;
+    }
+    if (!col.classList.contains("is-waiting")) return;
+    col.classList.remove("is-waiting");
+    haltWaitMotion();
+  }
+
   function setSearchBusy(busy) {
     const btn = $("search-btn");
     const icon = $("search-btn-icon");
@@ -259,6 +438,7 @@
     btn.classList.toggle("btn-primary", !busy);
     icon?.classList.toggle("hidden", busy);
     cancel?.classList.toggle("hidden", !busy);
+    setWaitMosaic(busy);
   }
 
   function cancelSearch() {
@@ -1000,7 +1180,8 @@
         + '<div class="turn-who right">you</div>'
         + '<div class="you-bubble">' + escapeHtml(pending.query) + "</div>"
         + '<div class="turn-who">assistant</div>'
-        + '<div class="turn-assist is-active"><p class="pending-note">Looking through Zeus…</p></div>'
+        + '<div class="turn-assist is-active"><p class="pending-note">Looking through Zeus…</p>'
+        + '<p class="mosaic-caption">A few places while we look.</p></div>'
         + "</article>"
       );
     }
@@ -1488,7 +1669,7 @@
     }
   }
 
-  const ZEUS_HEALTH_INTERVAL_MS = 3000;
+  const ZEUS_HEALTH_INTERVAL_MS = 30000;
   let zeusHealthInFlight = false;
 
   function applyZeusHealth(online) {
