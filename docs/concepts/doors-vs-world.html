@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doors vs World</title>
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #1c1917;
+      --green: #73c043;
+      --green-dark: #3f7d1e;
+      --blue: #2f86eb;
+      --card: #ffffff;
+      --page: #f7f6f3;
+      --airline: #0f3d66;
+      --route: #b45309;
+      --airport: #0369a1;
+      --hotel: #6d28d9;
+      --landmark: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      line-height: 1.35;
+    }
+    main {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 3rem;
+    }
+    .kicker {
+      margin: 0 0 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .ask {
+      margin: 1rem 0 0.4rem;
+      max-width: 40rem;
+      font-size: 1.25rem;
+      font-style: italic;
+    }
+    .choice-lead {
+      margin: 1.15rem auto 0;
+      max-width: 42rem;
+      text-align: center;
+      font-size: 1.12rem;
+    }
+    .stem {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 3px;
+      height: 50%;
+      transform: translateX(-50%);
+      background: #1c1917;
+      z-index: 2;
+    }
+    .fork {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1.5rem 1fr;
+      align-items: stretch;
+      margin-top: 0;
+    }
+    .bolt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 11.5rem;
+    }
+    .bolt.world { grid-column: 3; }
+    .big-arrow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .bolt.doors .big-arrow { right: -0.75rem; width: calc(100% + 0.75rem); }
+    .bolt.world .big-arrow { left: -0.75rem; width: calc(100% + 0.75rem); }
+    .bolt .lane { position: relative; z-index: 1; }
+    .bolt.doors .lane { margin: 1.55rem 0.45rem 1.55rem 4.8rem; }
+    .bolt.world .lane { margin: 1.55rem 4.8rem 1.55rem 0.45rem; }
+    .lane {
+      background: #fff;
+      border-radius: 0.45rem;
+      padding: 0.95rem 1rem 1rem;
+      box-shadow: 0 8px 20px rgba(28, 25, 23, 0.06);
+    }
+    .ends {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .lane.doors .ends { color: var(--green-dark); }
+    .lane.world .ends { color: var(--blue); }
+    .shaft {
+      position: relative;
+      height: 3px;
+      background: currentColor;
+    }
+    .shaft span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -58%);
+      background: #fff;
+      padding: 0 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .shaft::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -5px;
+      border: 6px solid transparent;
+      border-left: 9px solid currentColor;
+    }
+    .lane.doors .shaft::after {
+      right: auto;
+      left: -2px;
+      border-left: 6px solid transparent;
+      border-right: 9px solid currentColor;
+    }
+    .lane p {
+      margin: 0.75rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+    }
+    .slide-label {
+      margin: 1.5rem 0 0.35rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ingredient {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.35rem;
+    }
+    .sketch {
+      position: relative;
+      width: min(26rem, 100%);
+      margin: 0.6rem 0 0;
+      padding: 1.35rem 1.35rem 1.15rem;
+      background: #fff;
+      border: 3px solid #1c1917;
+      box-shadow: 2px 1px 0 #1c1917, -1px 2px 0 rgba(28, 25, 23, 0.18);
+    }
+    .sketch-label {
+      position: absolute;
+      top: -0.72rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 2.5px solid #1c1917;
+      padding: 0.02rem 0.45rem 0.12rem;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .sketch h3 {
+      margin: 0.15rem 0 0.35rem;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .swap {
+      position: relative;
+      min-height: 8.6rem;
+      margin: 0.15rem 0 0.85rem;
+    }
+    .file-icons {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.6rem;
+      padding: 0.35rem 0 0 0.15rem;
+      transition: opacity 0.18s ease;
+    }
+    .file-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+    .file-icon svg { display: block; }
+    .file-icon.pdf svg { width: 4.1rem; height: 5.1rem; }
+    .file-icon.photo svg { width: 5.4rem; height: 4.3rem; }
+    .file-icon.db svg { width: 4.2rem; height: 4.8rem; }
+    .file-icon.db span {
+      width: 5.4rem;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .sketch ul {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 0.15rem 0 0 1.15rem;
+      color: #b5b5b5;
+      font-size: 1.28rem;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .sketch:hover .file-icons,
+    .sketch:focus-within .file-icons,
+    .sketch.is-open .file-icons { opacity: 0; }
+    .sketch:hover ul,
+    .sketch:focus-within ul,
+    .sketch.is-open ul { opacity: 1; }
+    .sketch li { margin: 0.18rem 0; }
+    .swap-hint {
+      margin: 0.15rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .sketch:hover .swap-hint,
+    .sketch:focus-within .swap-hint,
+    .sketch.is-open .swap-hint { opacity: 0; }
+    .sketch .tools-note {
+      font-weight: 550;
+      font-size: 1.05rem;
+    }
+    .sketch .goal { margin-top: 0.15rem; }
+    .sketch .goal-ask {
+      font-weight: 550;
+      font-size: 1.05rem;
+      font-style: italic;
+    }
+    .facing {
+      margin: -0.35rem 0 0.75rem;
+      font-size: 0.98rem;
+      font-weight: 750;
+    }
+    .doors-card .facing { color: var(--green-dark); }
+    .world-card .facing { color: var(--blue); }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1.5rem 1fr;
+      gap: 0.4rem;
+      align-items: stretch;
+      margin-top: 0;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 0.35rem;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+      padding: 1.15rem 1rem 1.1rem;
+    }
+    .card h2 {
+      margin: 0 0 0.95rem;
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .split {
+      background: repeating-linear-gradient(
+        to bottom,
+        #d6d3d1 0 10px,
+        transparent 10px 18px
+      );
+      width: 3px;
+      justify-self: center;
+    }
+    .card-body {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(9.5rem, 1fr) minmax(15.5rem, 1.15fr);
+      gap: 0.85rem;
+      align-items: stretch;
+      min-height: 34rem;
+    }
+    .door-links {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      transition: opacity 0.18s ease;
+    }
+    .doors-card:hover .door-links,
+    .doors-card:focus-within .door-links,
+    .doors-card.is-open .door-links,
+    main:has(.lane.doors:hover) .door-links,
+    main:has(.bolt.doors:hover) .door-links {
+      opacity: 1;
+    }
+    .door-links path {
+      fill: none;
+      stroke: var(--green-dark);
+      stroke-width: 1.7;
+    }
+    .door-links path.from-docs {
+      stroke: #1c1917;
+      stroke-dasharray: 4 3;
+    }
+    .doors-title {
+      margin: 0 0 0.55rem;
+      text-align: center;
+      font-size: 1.15rem;
+    }
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+    .bars.blue {
+      position: relative;
+      justify-content: center;
+    }
+    .world-card .bar.blue { cursor: pointer; transition: opacity 0.2s ease, box-shadow 0.2s ease; }
+    .world-card.is-cycling .bar.blue { opacity: 0.32; }
+    .world-card.is-cycling .bar.blue.is-live {
+      opacity: 1;
+      box-shadow: 0 0 0 2px #1c1917;
+    }
+    .api-links {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .api-links path {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 1.7;
+    }
+    .reach {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-style: normal;
+      line-height: 1.25;
+      color: var(--blue);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .reach-one { display: none; }
+    .world-card:hover .reach,
+    .world-card:focus-within .reach,
+    .world-card.is-open .reach,
+    main:has(.bolt.world:hover) .world-card .reach { opacity: 1; }
+    .world-card.is-cycling .reach-any { display: none; }
+    .world-card.is-cycling .reach-one { display: inline; }
+    .bar {
+      margin: 0;
+      border-radius: 0.2rem;
+      color: #fff;
+      text-align: center;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1;
+      padding: 0.72rem 0.4rem;
+    }
+    .bar.green { background: var(--green); }
+    .bar.blue { background: var(--blue); padding: 0.85rem 0.4rem; }
+    .jar {
+      position: relative;
+      border: 3px solid var(--line);
+      border-radius: 1.6rem;
+      background: #fff;
+      margin-top: 1.15rem;
+      min-height: 31rem;
+    }
+    .tab {
+      position: absolute;
+      top: -1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 3px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.28rem 1.35rem 0.35rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .pile {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 0.8rem 1.1rem;
+      gap: 0.8rem;
+    }
+    .sheet {
+      width: min(100%, 11.5rem);
+      background: #fff;
+      border: 1.5px solid #d6d3d1;
+      border-radius: 0.35rem 1.1rem 0.35rem 0.35rem;
+      box-shadow: 0 8px 16px rgba(28, 25, 23, 0.08);
+      padding: 0.45rem;
+      position: relative;
+    }
+    .sheet::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      border-width: 0 1.15rem 1.15rem 0;
+      border-style: solid;
+      border-color: #e7e5e4 #fff;
+    }
+    .sheet-title {
+      margin: 0 0 0.3rem;
+      font-size: 0.62rem;
+      color: #a8a29e;
+      text-align: center;
+    }
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .cells span {
+      display: block;
+      height: 0.72rem;
+      background: #dbeafe;
+      color: transparent;
+      font-size: 0.55rem;
+      text-align: center;
+    }
+    .cells span:nth-child(3n) { background: #bfdbfe; }
+    .docs {
+      width: 7.2rem;
+      height: 6.2rem;
+      position: relative;
+    }
+    .doc-page {
+      position: absolute;
+      width: 5.4rem;
+      height: 6.4rem;
+      background: #fff;
+      border: 2.5px solid #292524;
+      border-radius: 0.2rem;
+      box-shadow: 3px 3px 0 rgba(28, 25, 23, 0.04);
+    }
+    .doc-page::before,
+    .doc-page::after {
+      content: "";
+      position: absolute;
+      left: 0.55rem;
+      right: 0.55rem;
+      height: 2px;
+      background: #292524;
+    }
+    .doc-page::before { top: 1.3rem; box-shadow: 0 0.55rem 0 #292524, 0 1.1rem 0 #292524; }
+    .doc-page::after { top: 3.3rem; box-shadow: 0 0.55rem 0 #292524; }
+    .doc-page.a { left: 0; top: 0.7rem; transform: rotate(-8deg); }
+    .doc-page.b { left: 0.85rem; top: 0.25rem; }
+    .doc-page.c { left: 1.7rem; top: 0.55rem; transform: rotate(7deg); }
+    .pile-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .graph {
+      position: absolute;
+      inset: 1.15rem 0.35rem 0.55rem;
+      z-index: 2;
+      background: #fff;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease;
+    }
+    .world-card:hover .graph,
+    .world-card:focus-within .graph,
+    .world-card.is-open .graph,
+    main:has(.lane.world:hover) .world-card .graph,
+    main:has(.bolt.world:hover) .world-card .graph {
+      opacity: 1;
+      visibility: visible;
+    }
+    .world-card:hover .pile,
+    .world-card:focus-within .pile,
+    .world-card.is-open .pile,
+    main:has(.lane.world:hover) .world-card .pile,
+    main:has(.bolt.world:hover) .world-card .pile {
+      opacity: 0;
+    }
+    .pile { transition: opacity 0.18s ease; }
+    .graph svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .edge { fill: none; stroke-width: 2.4; }
+    .edge.operates { stroke: var(--airline); }
+    .edge.departs { stroke: var(--route); }
+    .edge.arrives { stroke: var(--airport); }
+    .edge.city-hotel,
+    .edge.city-landmark { stroke: var(--airport); stroke-dasharray: 5 4; }
+    .edge.near { stroke: var(--hotel); stroke-dasharray: 5 4; }
+    .edge-label {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      fill: #1c1917;
+      stroke: #fff;
+      stroke-width: 4px;
+      paint-order: stroke;
+    }
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 6.3rem;
+      padding: 0.38rem 0.55rem 0.42rem;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      background: #fff;
+      text-align: center;
+      z-index: 1;
+    }
+    .node strong {
+      display: block;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+    }
+    .node span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .node.airline { color: var(--airline); background: #e8f1f8; top: 9%; left: 50%; }
+    .node.route { color: var(--route); background: #fff4e8; top: 33%; left: 50%; }
+    .node.airport { color: var(--airport); background: #e0f2fe; top: 57%; left: 50%; }
+    .node.hotel { color: var(--hotel); background: #f3e8ff; top: 78%; left: 24%; }
+    .node.landmark { color: var(--landmark); background: #ecfdf5; top: 78%; left: 76%; }
+    .graph:has(.node.airline:hover) .edge:not(.operates),
+    .graph:has(.node.route:hover) .edge:not(.operates):not(.departs):not(.arrives),
+    .graph:has(.node.airport:hover) .edge:not(.departs):not(.arrives):not(.city-hotel):not(.city-landmark),
+    .graph:has(.node.hotel:hover) .edge:not(.city-hotel):not(.near),
+    .graph:has(.node.landmark:hover) .edge:not(.city-landmark):not(.near) {
+      opacity: 0.15;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.4rem;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .legend b { color: var(--ink); }
+    .swatch {
+      display: inline-block;
+      width: 1.6rem;
+      height: 0;
+      border-top: 2.5px solid #1c1917;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .swatch.dashed { border-top-style: dashed; }
+    .walk {
+      margin-top: 1.6rem;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 1.2rem;
+    }
+    .walk h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.15rem;
+    }
+    .walk p { margin: 0.35rem 0; }
+    .counts {
+      margin: 0.8rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    @media (max-width: 980px) {
+      .compare, .walk, .fork { grid-template-columns: 1fr; }
+      .bolt.world { grid-column: auto; }
+      .bolt.doors .big-arrow,
+      .bolt.world .big-arrow { left: 0; right: 0; width: 100%; }
+      .stem { top: -1.15rem; height: 1.15rem; }
+      .split { display: none; }
+      .card-body {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+      .bars.blue { flex-direction: row; flex-wrap: wrap; }
+      .bars.blue .bar { flex: 1 1 30%; }
+      .jar { min-height: 32rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">basic_ai_v2b · slide 9</p>
+    <h1>Doors vs World</h1>
+    <p class="ask">“Beach vacation in Mexico in April, under $300, family friendly, not a party crowd.”</p>
+    <p class="choice-lead">The AI sees the Box, the Container, the World. When it needs external data, like a database, there are two ways to get it.</p>
+
+    <section class="ingredient" aria-label="Box, Container, World from slide 9">
+      <div class="sketch">
+        <div class="sketch-label">Box | Container | World</div>
+        <h3 class="goal">Goal <span class="goal-ask">“Beach vacation in …”</span></h3>
+        <h3>Tools <span class="tools-note">— (how to process &amp; get data)</span></h3>
+        <h3>Data &amp; Images</h3>
+        <div class="swap">
+          <div class="file-icons">
+            <div class="file-icon pdf">
+              <svg viewBox="0 0 64 80" aria-hidden="true">
+                <path d="M6 4 h34 l18 18 v54 h-52 z" fill="#fff" stroke="#1c1917" stroke-width="2.4"></path>
+                <path d="M40 4 v18 h18" fill="#f5f5f4" stroke="#1c1917" stroke-width="2.4"></path>
+                <text x="32" y="54" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#c2410c">PDF</text>
+              </svg>
+              <span>PDF</span>
+            </div>
+            <div class="file-icon photo">
+              <svg viewBox="0 0 84 66" aria-hidden="true">
+                <rect x="3" y="6" width="78" height="54" rx="4" fill="#e0f2fe" stroke="#1c1917" stroke-width="2.4"></rect>
+                <circle cx="24" cy="24" r="6" fill="#fbbf24" stroke="#1c1917" stroke-width="1.6"></circle>
+                <path d="M8 50 l18 -16 14 12 12 -9 22 16" fill="#bbf7d0" stroke="#047857" stroke-width="2.2" stroke-linejoin="round"></path>
+              </svg>
+              <span>Photo</span>
+            </div>
+            <div class="file-icon db">
+              <svg viewBox="0 0 72 84" aria-hidden="true">
+                <path d="M10 20 v44 a26 11 0 0 0 52 0 v-44" fill="#eef2ff" stroke="#1c1917" stroke-width="2.4"></path>
+                <path d="M10 36 a26 11 0 0 0 52 0" fill="none" stroke="#1c1917" stroke-width="2"></path>
+                <path d="M10 52 a26 11 0 0 0 52 0" fill="none" stroke="#1c1917" stroke-width="2"></path>
+                <ellipse cx="36" cy="20" rx="26" ry="11" fill="#c7d2fe" stroke="#1c1917" stroke-width="2.4"></ellipse>
+              </svg>
+              <span>External Database</span>
+            </div>
+          </div>
+          <ul>
+            <li>Context</li>
+            <li>Relationship</li>
+            <li>Keywords</li>
+            <li>Known Similarities</li>
+          </ul>
+          <p class="swap-hint">Hover to see what is inside.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="fork" aria-label="The box goes left to doors or right to the world">
+      <div class="stem" aria-hidden="true"></div>
+      <div class="bolt doors">
+        <svg class="big-arrow" viewBox="0 0 560 160" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="4,80 92,4 92,46 556,46 556,114 92,114 92,156" fill="#73c043"></polygon>
+        </svg>
+        <article class="lane doors">
+          <p class="ends"><span>AI</span><span class="shaft"><span>Doors</span></span><span>System</span></p>
+          <p>Start from the system. The doors are already built. The AI has to find which one opens the list it needs.</p>
+        </article>
+      </div>
+      <div class="bolt world">
+        <svg class="big-arrow" viewBox="0 0 560 160" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="556,80 468,4 468,46 4,46 4,114 468,114 468,156" fill="#2f86eb"></polygon>
+        </svg>
+        <article class="lane world">
+          <p class="ends"><span>AI</span><span class="shaft"><span>World</span></span><span>Systems</span></p>
+          <p>Start from the AI. Shape the data so it can be walked &amp; searched instead of called through a door(s).</p>
+        </article>
+      </div>
+    </div>
+
+    <p class="slide-label">The same box, different approach</p>
+    <section class="compare" aria-label="Doors beside the world">
+      <article class="card doors-card">
+        <p class="facing">AI ← System</p>
+        <h2>Stitches the data through pre-build doors (queries).</h2>
+        <div class="card-body">
+          <div>
+            <h3 class="doors-title">Doors To Data</h3>
+            <div class="bars">
+              <p class="bar green">/properties</p>
+              <p class="bar green">/loyalty</p>
+              <p class="bar green">/discounts</p>
+              <p class="bar green">/reviews</p>
+              <p class="bar green">/…….</p>
+              <p class="bar green">/…….</p>
+              <p class="bar green">/…….</p>
+              <p class="bar green">/…….</p>
+              <p class="bar green">/…….</p>
+              <p class="bar green">/…….</p>
+            </div>
+          </div>
+          <div class="jar" aria-label="Data as separate lists">
+            <div class="tab">Data</div>
+            <div class="pile">
+              <div class="sheet" aria-hidden="true">
+                <p class="sheet-title">Spreadsheet</p>
+                <div class="cells">
+                  <span>345</span><span>45</span><span>23</span><span>67</span>
+                  <span>12</span><span>456</span><span>8</span><span>90</span>
+                  <span>23</span><span>76</span><span>125</span><span>4</span>
+                  <span>987</span><span>67</span><span>33</span><span>345</span>
+                </div>
+              </div>
+              <div class="docs" aria-hidden="true">
+                <div class="doc-page a"></div>
+                <div class="doc-page b"></div>
+                <div class="doc-page c"></div>
+              </div>
+              <p class="pile-note">Hover. Each door takes a line from the spreadsheet or the documents.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="split" aria-hidden="true"></div>
+
+      <article class="card world-card">
+        <p class="facing">AI → Systems</p>
+        <h2>Pre-builds/shapes the “World”/data to let you navigate through it.</h2>
+        <div class="card-body">
+          <div class="bars blue">
+            <p class="bar blue">/Search</p>
+            <p class="bar blue">/Get</p>
+            <p class="bar blue">/Traverse</p>
+            <p class="bar blue">/…….</p>
+            <p class="bar blue">/…….</p>
+            <p class="reach"><span class="reach-any">Any of these can open any document.</span><span class="reach-one">This one can open any of them.</span></p>
+          </div>
+          <div class="jar">
+            <div class="tab">Data</div>
+            <div class="pile">
+              <div class="sheet" aria-hidden="true">
+                <p class="sheet-title">Spreadsheet</p>
+                <div class="cells">
+                  <span>345</span><span>45</span><span>23</span><span>67</span>
+                  <span>12</span><span>456</span><span>8</span><span>90</span>
+                  <span>23</span><span>76</span><span>125</span><span>4</span>
+                  <span>987</span><span>67</span><span>33</span><span>345</span>
+                </div>
+              </div>
+              <div class="docs" aria-hidden="true">
+                <div class="doc-page a"></div>
+                <div class="doc-page b"></div>
+                <div class="doc-page c"></div>
+              </div>
+              <p class="pile-note">Hover. The same pile becomes documents that point at each other.</p>
+            </div>
+            <div class="graph" aria-label="travel-sample document types and the arrows between them">
+              <svg viewBox="0 0 320 500" preserveAspectRatio="none">
+                <defs>
+                  <marker id="head-airline" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#0f3d66"></path>
+                  </marker>
+                  <marker id="head-route" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#b45309"></path>
+                  </marker>
+                  <marker id="head-airport" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#0369a1"></path>
+                  </marker>
+                  <marker id="head-hotel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#6d28d9"></path>
+                  </marker>
+                </defs>
+                <path class="edge operates" d="M160 72 L160 138" marker-end="url(#head-airline)"></path>
+                <path class="edge departs" d="M128 192 C 22 236, 40 270, 112 292" marker-end="url(#head-route)"></path>
+                <path class="edge arrives" d="M192 192 C 298 236, 280 270, 208 292" marker-end="url(#head-route)"></path>
+                <path class="edge city-hotel" d="M136 322 C 48 352, 52 368, 70 372" marker-end="url(#head-airport)"></path>
+                <path class="edge city-landmark" d="M184 322 C 272 352, 268 368, 250 372" marker-end="url(#head-airport)"></path>
+                <path class="edge near" d="M128 438 L192 438" marker-end="url(#head-hotel)"></path>
+                <text class="edge-label" x="168" y="108">operates</text>
+                <text class="edge-label" x="8" y="252">departs</text>
+                <text class="edge-label" x="252" y="252">arrives</text>
+                <text class="edge-label" x="2" y="334">same city</text>
+                <text class="edge-label" x="214" y="334">same city</text>
+                <text class="edge-label" x="144" y="458">near</text>
+              </svg>
+              <div class="node airline"><strong>Airline</strong><span>who flies</span></div>
+              <div class="node route"><strong>Route</strong><span>one flight</span></div>
+              <div class="node airport"><strong>Airport</strong><span>where it lands</span></div>
+              <div class="node hotel"><strong>Hotel</strong><span>where you stay</span></div>
+              <div class="node landmark"><strong>Landmark</strong><span>what you visit</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <p class="legend">
+      <span><i class="swatch"></i><b>Solid.</b> One document names the other.</span>
+      <span><i class="swatch dashed"></i><b>Dashed.</b> A walk the world was shaped to allow.</span>
+      <span>Hover AI ← System to wire the doors. Hover AI → Systems and the blue bars take turns. Each one opens every document, then the next one does. On a phone, tap the card.</span>
+    </p>
+
+    <section class="walk">
+      <div>
+        <h2>What the arrows are</h2>
+        <p>A route names the airline that operates it. The same route names the airport it departs and the airport where it arrives.</p>
+        <p>A hotel does not name a landmark, and a landmark does not name a hotel. They share a city, and each has a point on the map. That is enough to walk “near.”</p>
+      </div>
+      <div>
+        <h2>Why the doors are not enough</h2>
+        <p><b>/properties</b> can list hotels. <b>/reviews</b> can list what people wrote. Neither door can step from the airline to the route to the airport, then across the city to the hotel and the landmark.</p>
+        <p class="counts">travel-sample inventory: 187 airlines, 24,024 routes, 1,968 airports, 917 hotels, 4,495 landmarks.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const body = document.querySelector(".doors-card .card-body");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "door-links");
+      svg.setAttribute("aria-hidden", "true");
+      body.appendChild(svg);
+
+      const ns = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(ns, "defs");
+      defs.innerHTML = '<marker id="door-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#3f7d1e"></path></marker>';
+      svg.appendChild(defs);
+
+      function edgePoint(el, edge, yBias, box) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: (edge === "right" ? rect.right : rect.left) - box.left,
+          y: rect.top - box.top + rect.height * yBias
+        };
+      }
+
+      function draw() {
+        const box = body.getBoundingClientRect();
+        if (!box.width) return;
+        svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+        const bars = Array.from(body.querySelectorAll(".bar"));
+        const sheet = body.querySelector(".sheet");
+        const docs = body.querySelector(".docs");
+        Array.from(svg.querySelectorAll("path")).forEach((path) => path.remove());
+        const sheetCount = Math.ceil(bars.length / 2);
+        bars.forEach((bar, index) => {
+          const fromDocs = index >= sheetCount;
+          const source = fromDocs ? docs : sheet;
+          const slot = fromDocs ? index - sheetCount : index;
+          const slots = fromDocs ? bars.length - sheetCount : sheetCount;
+          const yBias = slots <= 1 ? 0.5 : 0.18 + (0.64 * slot) / (slots - 1);
+          const start = edgePoint(source, "left", yBias, box);
+          const end = edgePoint(bar, "right", 0.5, box);
+          const bend = (start.x + end.x) / 2;
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("class", fromDocs ? "from-docs" : "from-sheet");
+          path.setAttribute("marker-end", "url(#door-head)");
+          path.setAttribute(
+            "d",
+            "M " + start.x.toFixed(1) + " " + start.y.toFixed(1)
+            + " C " + bend.toFixed(1) + " " + start.y.toFixed(1)
+            + ", " + bend.toFixed(1) + " " + end.y.toFixed(1)
+            + ", " + end.x.toFixed(1) + " " + end.y.toFixed(1)
+          );
+          svg.appendChild(path);
+        });
+      }
+
+      draw();
+      new ResizeObserver(draw).observe(body);
+
+      const worldCard = document.querySelector(".world-card");
+      const worldBody = worldCard.querySelector(".card-body");
+      const apiSvg = document.createElementNS(ns, "svg");
+      apiSvg.setAttribute("class", "api-links");
+      apiSvg.setAttribute("aria-hidden", "true");
+      worldBody.appendChild(apiSvg);
+      const apiDefs = document.createElementNS(ns, "defs");
+      apiDefs.innerHTML = '<marker id="api-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1.2 L 9 5 L 0 8.8 Z" fill="#2f86eb"></path></marker>';
+      apiSvg.appendChild(apiDefs);
+
+      const apiBars = Array.from(worldBody.querySelectorAll(".bar.blue"));
+      const apiNodes = Array.from(worldBody.querySelectorAll(".node"));
+      const reachOne = worldCard.querySelector(".reach-one");
+      const boltWorld = document.querySelector(".bolt.world");
+      let apiIndex = 0;
+      let apiTimer = null;
+      let apiHold = false;
+
+      function drawApi(index) {
+        const box = worldBody.getBoundingClientRect();
+        if (!box.width) return;
+        apiSvg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
+        Array.from(apiSvg.querySelectorAll("path")).forEach((path) => path.remove());
+        apiBars.forEach((bar, i) => bar.classList.toggle("is-live", i === index));
+        const bar = apiBars[index];
+        reachOne.textContent = bar.textContent.trim() + " can open any of them.";
+        const start = edgePoint(bar, "right", 0.5, box);
+        apiNodes.forEach((node) => {
+          const end = edgePoint(node, "left", 0.5, box);
+          const bend = start.x + (end.x - start.x) * 0.42;
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("marker-end", "url(#api-head)");
+          path.setAttribute(
+            "d",
+            "M " + start.x.toFixed(1) + " " + start.y.toFixed(1)
+            + " C " + bend.toFixed(1) + " " + start.y.toFixed(1)
+            + ", " + bend.toFixed(1) + " " + end.y.toFixed(1)
+            + ", " + end.x.toFixed(1) + " " + end.y.toFixed(1)
+          );
+          apiSvg.appendChild(path);
+        });
+      }
+
+      function worldOn() {
+        return worldCard.matches(":hover")
+          || worldCard.classList.contains("is-open")
+          || (boltWorld && boltWorld.matches(":hover"));
+      }
+
+      function startApi() {
+        if (apiTimer) return;
+        worldCard.classList.add("is-cycling");
+        drawApi(apiIndex);
+        apiTimer = setInterval(() => {
+          if (apiHold) return;
+          apiIndex = (apiIndex + 1) % apiBars.length;
+          drawApi(apiIndex);
+        }, 1600);
+      }
+
+      function stopApi() {
+        if (apiTimer) clearInterval(apiTimer);
+        apiTimer = null;
+        apiHold = false;
+        worldCard.classList.remove("is-cycling");
+        apiBars.forEach((bar) => bar.classList.remove("is-live"));
+        Array.from(apiSvg.querySelectorAll("path")).forEach((path) => path.remove());
+      }
+
+      function syncApi() {
+        if (worldOn()) startApi();
+        else stopApi();
+      }
+
+      worldCard.addEventListener("mouseenter", syncApi);
+      worldCard.addEventListener("mouseleave", syncApi);
+      if (boltWorld) {
+        boltWorld.addEventListener("mouseenter", syncApi);
+        boltWorld.addEventListener("mouseleave", syncApi);
+      }
+      apiBars.forEach((bar, index) => {
+        bar.addEventListener("mouseenter", () => {
+          apiHold = true;
+          apiIndex = index;
+          if (!apiTimer) startApi();
+          drawApi(index);
+        });
+        bar.addEventListener("mouseleave", () => { apiHold = false; });
+      });
+      new ResizeObserver(() => { if (apiTimer) drawApi(apiIndex); }).observe(worldBody);
+
+      document.querySelectorAll(".doors-card, .world-card, .sketch").forEach((card) => {
+        card.addEventListener("click", () => {
+          card.classList.toggle("is-open");
+          if (card === worldCard) syncApi();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

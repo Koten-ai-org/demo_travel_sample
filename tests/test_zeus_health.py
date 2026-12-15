@@ -62,7 +62,7 @@ def test_index_shows_zeus_health_indicator(flask_client):
     assert b"zeus-health-dot" in response.data
 
 
-def test_page_polls_zeus_health_every_three_seconds():
+def test_page_polls_zeus_health_every_thirty_seconds():
     src = (
         Path(__file__).resolve().parents[1]
         / "src"
@@ -70,7 +70,7 @@ def test_page_polls_zeus_health_every_three_seconds():
         / "static"
         / "app.js"
     ).read_text(encoding="utf-8")
-    assert "const ZEUS_HEALTH_INTERVAL_MS = 3000;" in src
+    assert "const ZEUS_HEALTH_INTERVAL_MS = 30000;" in src
     assert 'fetch("/api/zeus/health"' in src
     assert "setInterval(refreshZeusHealth, ZEUS_HEALTH_INTERVAL_MS);" in src
     assert 'label.textContent = online ? "Zeus: Online" : "Zeus: Offline";' in src
