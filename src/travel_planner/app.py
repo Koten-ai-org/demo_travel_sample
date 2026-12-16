@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, make_response, render_template, request
 
 from travel_planner.async_runner import startup
 from travel_planner.chat_store import CHATS
@@ -65,12 +65,17 @@ def create_app() -> Flask:
 
     @app.get("/")
     def index():
-        return render_template(
-            "index.html",
-            tool_order=build_tool_order(CHATS),
-            build_version=build_version,
-            zeus_client_version=_zeus_client_version(),
+        # no-transform keeps Cloudflare from injecting a second analytics beacon.
+        resp = make_response(
+            render_template(
+                "index.html",
+                tool_order=build_tool_order(CHATS),
+                build_version=build_version,
+                zeus_client_version=_zeus_client_version(),
+            )
         )
+        resp.headers["Cache-Control"] = "public, max-age=0, must-revalidate, no-transform"
+        return resp
 
     @app.get("/api/zeus/health")
     def api_zeus_health():
