@@ -50,7 +50,8 @@ def test_search_renders_mocked_summary(page: Page, live_server: str) -> None:
     page.goto(live_server + "/", wait_until="domcontentloaded")
     page.locator("#searchInput").fill("warm beaches")
     page.locator("#search-btn").click()
-    expect(page.locator("#summary-text")).to_have_text("Draft smoke answer")
+    expect(page.locator(".turn-assist")).to_contain_text("Draft smoke answer")
+    expect(page.locator("#chat-panel")).to_be_visible()
 
 
 def test_debug_page_posts_search_with_debug_query(page: Page, live_server: str) -> None:
@@ -61,5 +62,5 @@ def test_debug_page_posts_search_with_debug_query(page: Page, live_server: str) 
     page.goto(live_server + "/?debug=true", wait_until="domcontentloaded")
     page.locator("#searchInput").fill("warm beaches")
     page.locator("#search-btn").click()
-    expect(page.locator("#summary-text")).to_have_text("Debug smoke answer")
+    expect(page.locator(".turn-assist")).to_contain_text("Debug smoke answer")
     assert seen["url"].endswith("/api/search?debug=true")

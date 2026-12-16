@@ -23,12 +23,51 @@ def test_index_renders(flask_client):
     assert b"/static/zeus_client_chat_trace.js" not in response.data
     assert b'<textarea' in response.data
     assert b'id="searchInput"' in response.data
+    assert b"4 days in Paris" in response.data
+    assert b"hotels in London" in response.data
+    assert b"Plan me a 3 day trip to LA" in response.data
+    assert b"What flights are there to Paris?" in response.data
+    assert b"Tokyo" not in response.data
+    assert b"For demonstration purposes only. Dummy data only." in response.data
+    assert b"https://github.com/Koten-ai-org/demo_travel_sample" in response.data
+    assert b'class="github-badge"' in response.data
+    assert b"BSD-3-Clause" in response.data
+    assert b'id="promo-tiles"' in response.data
+    assert b'id="chat-log"' in response.data
+    assert b'id="chat-history"' in response.data
+    assert b'id="place-lightbox"' in response.data
+    assert b'id="place-ask"' in response.data
+    assert b'id="tile-view-map"' in response.data
+    assert b"leaflet@1.9.4" in response.data
     assert b"Shift+Enter" in response.data
+    shift = response.data.find(b"Shift+Enter for a new line")
+    github = response.data.find(b'href="https://github.com/Koten-ai-org/demo_travel_sample"', shift)
+    powered = response.data.find(b"Powered by Zeus", github)
+    assert shift != -1 and github != -1 and powered != -1
+    assert shift < github < powered
+    title_at = response.data.find(b'id="chat-thread-title"')
+    history_at = response.data.find(b'id="history-toggle"')
+    plus_at = response.data.find(b'id="new-chat-btn"')
+    assert title_at != -1 and history_at != -1 and plus_at != -1
+    assert title_at < history_at < plus_at
+    assert b'id="wait-mosaic"' in response.data
     assert b'id="search-btn-cancel"' in response.data
     assert b"search-btn-ring" in response.data
     assert b"search-btn-stop" in response.data
     assert b"search-btn-spinner" not in response.data
     assert f"v{zeus_client.__version__}".encode() in response.data
+
+
+def test_wait_mosaic_is_atmosphere_during_search():
+    script = Path(__file__).resolve().parents[1] / "src" / "travel_planner" / "static" / "app.js"
+    src = script.read_text(encoding="utf-8")
+    assert "setWaitMosaic" in src
+    assert "is-waiting" in src
+    assert "A few places while we look." in src
+    assert "Looking through Zeus" in src
+    assert 'matchMedia("(prefers-reduced-motion: reduce)")' in src
+    assert "WAIT_SLOTS = 15" in src
+    assert "tile-grid" not in src[src.find("function setWaitMosaic"):src.find("function setSearchBusy")]
 
 
 def test_search_script_wires_in_flight_cancel():
@@ -39,6 +78,49 @@ def test_search_script_wires_in_flight_cancel():
     assert "cancelSearch" in src
     assert 'toggle("btn-error", busy)' in src
     assert "search-btn-spinner" not in src
+
+
+def test_place_script_opens_lightbox_from_a_tile():
+    script = Path(__file__).resolve().parents[1] / "src" / "travel_planner" / "static" / "app.js"
+    src = script.read_text(encoding="utf-8")
+    assert "/api/place" in src
+    assert "data-place" in src
+    assert "place-lightbox" in src
+    assert "setTileView" in src
+    assert "mountPlaceMap" in src
+    assert "kindFromDoc" in src
+    assert "pinColor" in src
+    assert "askAboutOpenPlace" in src
+    assert "share-tip" in src
+    assert "data-share-net" in src
+    assert "data-next-query" in src
+    assert "nextSteps" in src
+
+
+def test_place_rejects_empty(flask_client):
+    response = flask_client.post("/api/place", json={})
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Choose a place"
+
+
+def test_place_returns_the_document(flask_client, monkeypatch):
+    monkeypatch.setattr(
+        "travel_planner.app.fetch_place",
+        lambda body: {
+            "name": "Kube Hotel",
+            "entity_type": "Hotel",
+            "description": "Stylish",
+            "fields": [{"label": "City", "value": "Paris"}],
+        },
+    )
+    response = flask_client.post(
+        "/api/place",
+        json={"name": "Kube Hotel", "entity_type": "Hotel"},
+    )
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["name"] == "Kube Hotel"
+    assert body["fields"][0]["value"] == "Paris"
 
 
 def test_search_rejects_empty_query(flask_client):

@@ -9,6 +9,7 @@ from flask import Flask, jsonify, render_template, request
 from travel_planner.async_runner import startup
 from travel_planner.chat_store import CHATS
 from travel_planner.paths import PACKAGE_DIR, PROJECT_ROOT
+from travel_planner.place_get import PlaceError, fetch_place
 from travel_planner.search import run_search
 from travel_planner.tool_order import build_tool_order
 from travel_planner.zeus_config import configure_paths
@@ -119,7 +120,28 @@ def create_app() -> Flask:
             err = str(result["error"])
             status = 502 if "network error" in err else 400
             return jsonify(result), status
+        # The chat page only paints the reply and the place cards. The full
+        # trace stays on the debug URL so a large body cannot block that paint.
+        if request.args.get("view") == "chat":
+            return jsonify(
+                {
+                    "chat_id": result.get("chat_id"),
+                    "query": result.get("query"),
+                    "answer": result.get("answer") or "",
+                    "results": result.get("results") or [],
+                }
+            )
         return jsonify(result)
+
+    @app.post("/api/place")
+    def api_place():
+        body = request.get_json(silent=True) or {}
+        if not isinstance(body, dict):
+            body = {}
+        try:
+            return jsonify(fetch_place(body))
+        except PlaceError as exc:
+            return jsonify({"error": exc.message}), exc.status
 
     @app.get("/api/tool-order")
     def api_tool_order():

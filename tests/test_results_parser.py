@@ -72,7 +72,19 @@ def test_zeus_data_to_results_prefers_schema_filtered_rows():
     assert len(results) == 2
     assert results[0]["name"] == "Santorini"
     assert results[0]["image"] == "https://example.com/santorini.jpg"
+    assert results[0]["node_id"] == "n_1"
+    assert "entity_type" not in results[0]
     assert results[1]["name"] == "Lisbon"
+    assert results[1]["node_id"] == "n_2"
+
+
+def test_a_name_alone_is_not_a_hotel_and_a_landmark_key_is():
+    from travel_planner.results_parser import infer_entity_type
+
+    assert infer_entity_type({"name": "Eiffel Tower"}) == ""
+    assert infer_entity_type({"doc_key": "landmark_21857", "name": "Théâtre Édouard VII"}) == "Landmark"
+    assert infer_entity_type({"id": "hotel_26501", "name": "Shutters"}) == "Hotel"
+    assert infer_entity_type({"type": "landmark", "name": "la Bastille"}) == "Landmark"
 
 
 def test_zeus_data_to_results_empty_input():
@@ -189,6 +201,7 @@ def test_unwrap_json_blob_description_into_hotel_fields():
         "title": "Paris/18th arrondissement",
         "type": "hotel",
         "url": "http://www.kubehotel-paris.com/en/page/kube-hotel-paris-18.1.html",
+        "geo": {"lat": 48.886, "lon": 2.343},
     }
     zeus_data = [
         {
@@ -211,6 +224,8 @@ def test_unwrap_json_blob_description_into_hotel_fields():
     assert card["price"] == "€190-2,500"
     assert "kubehotel-paris.com" in card["url"]
     assert card["area"] == "Paris/18th arrondissement"
+    assert card["lat"] == "48.886"
+    assert card["lon"] == "2.343"
 
 
 def test_unwrap_nested_dict_description():

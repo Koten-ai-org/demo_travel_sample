@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from travel_planner.place_get import lat_lon
+
 NAME_KEYS = (
     "name",
     "airportname",
@@ -77,22 +79,40 @@ def is_product_row(row: Any) -> bool:
     return False
 
 
+def _kind_from_key(value: object) -> str:
+    """travel-sample doc keys are hotel_, landmark_, airport_, airline_, route_."""
+    text = value.strip().lower() if isinstance(value, str) else ""
+    if "landmark_" in text:
+        return "Landmark"
+    if "hotel_" in text:
+        return "Hotel"
+    if "airport_" in text:
+        return "Airport"
+    if "airline_" in text:
+        return "Airline"
+    if "route_" in text:
+        return "Route"
+    return ""
+
+
 def infer_entity_type(row: Any) -> str:
-    """Stamp Hotel/Airport/Destination from explicit type or identifying fields."""
+    """Use an explicit type or a doc-key prefix. A name alone is not a hotel."""
     if not isinstance(row, dict):
-        return "Destination"
+        return ""
     explicit = row.get("entity_type") or row.get("type")
     if isinstance(explicit, str) and explicit.strip():
         raw = explicit.strip()
-        for known in ("Hotel", "Airport", "Destination"):
+        for known in ("Hotel", "Landmark", "Airport", "Airline", "Route", "Destination"):
             if raw.lower() == known.lower():
                 return known
         return raw[:1].upper() + raw[1:]
+    for key in ("doc_key", "id", "source"):
+        kind = _kind_from_key(row.get(key))
+        if kind:
+            return kind
     if any(row.get(k) not in (None, "") for k in ("airportname", "faa", "icao")):
         return "Airport"
-    if any(row.get(k) not in (None, "") for k in ("name", "title")):
-        return "Hotel"
-    return "Destination"
+    return ""
 
 
 def prefer_hotel_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -109,6 +129,14 @@ def prefer_hotel_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         else:
             rest.append(row)
     return hotels + rest + airports
+
+
+def _is_node_token(value: str) -> bool:
+    """Public n_* id or an internal id that contains ::. A doc key is neither."""
+    text = (value or "").strip()
+    if text.startswith("n_") and len(text) > 2:
+        return True
+    return "::" in text
 
 
 def _first_str(row: dict, keys: tuple[str, ...]) -> str:
@@ -194,6 +222,11 @@ def _merge_blob_into_row(row: dict[str, Any]) -> dict[str, Any]:
     return merged
 
 
+def _coord_text(number: float) -> str:
+    text = f"{number:.6f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
 def _build_location(row: dict[str, Any]) -> str:
     address = _first_str(row, ADDRESS_KEYS)
     if address and not _is_json_blob_text(address):
@@ -261,6 +294,21 @@ def _normalize_row(row: Any) -> dict[str, str] | None:
     url = _first_str(row, URL_KEYS)
     if url:
         card["url"] = url
+
+    node_id = _first_str(row, ("node_id", "id"))
+    if _is_node_token(node_id):
+        card["node_id"] = node_id
+    doc_key = _first_str(row, ("doc_key",))
+    if doc_key and not _is_node_token(doc_key):
+        card["doc_key"] = doc_key
+    explicit = row.get("entity_type") or row.get("type")
+    if isinstance(explicit, str) and explicit.strip():
+        card["entity_type"] = infer_entity_type(row)
+
+    coords = lat_lon(row)
+    if coords:
+        card["lat"] = _coord_text(coords[0])
+        card["lon"] = _coord_text(coords[1])
 
     # title on travel-sample hotels is often the arrondissement label.
     title = _first_str(row, ("title",))

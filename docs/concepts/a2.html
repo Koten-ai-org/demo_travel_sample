@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Concept A2</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    html, body, .slide { height: auto; }
+    .thread {
+      flex: 0 0 auto;
+      padding: 16px 22px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .turn-you { display: flex; justify-content: flex-end; }
+    .you-wrap { width: min(640px, 70%); }
+    .who { font-size: 12px; color: #737373; margin-bottom: 4px; }
+    .who.right { text-align: right; }
+    .bubble {
+      background: #e9e3ff;
+      color: #1e1b4b;
+      border-radius: 16px 16px 6px 16px;
+      padding: 12px 16px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .assist { display: flex; gap: 14px; align-items: flex-start; }
+    .a-col { width: 420px; }
+    .a-col .analysis { height: auto; }
+    .ahead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .ahead h2 { margin: 0; }
+    .share {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #ddd6fe;
+      background: #fff;
+      color: #6d28d9;
+      border-radius: 999px;
+      padding: 4px 10px 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .share svg { width: 14px; height: 14px; display: block; }
+    .dock {
+      padding: 8px 22px 14px;
+      background: linear-gradient(#fff, #fff);
+      border-top: 1px solid #f0eeec;
+    }
+    .chips { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+    .chip {
+      border: 1px solid #e4e4e7;
+      background: #fafafa;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: #3f3f46;
+    }
+    .composer {
+      width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e4e4e7;
+      border-radius: 22px;
+      min-height: 64px;
+      padding: 14px 62px 14px 18px;
+      position: relative;
+      font-size: 15px;
+      line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(24, 24, 27, .06);
+    }
+    .send {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 99px;
+      background: #6d28d9;
+      display: grid;
+      place-items: center;
+    }
+    .send svg { width: 18px; height: 18px; }
+    .dock-hint { text-align: center; margin-top: 6px; font-size: 11px; color: #a1a1aa; }
+    .shot { height: 78px; font-size: 36px; }
+    .card .body { padding: 10px 12px 12px; }
+    .card h3 { font-size: 15px; }
+    .analysis p, .analysis li { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <div class="cap"><b>Concept A2</b> <span>Same page becomes the chat. The search box stays here. Share sits on the answer.</span></div>
+    <div class="app">
+      <div class="nav">
+        <div class="brand"><div class="mark">✈</div> TravelPlan</div>
+        <div class="online"><span class="dot"></span> Zeus: Online</div>
+      </div>
+      <div class="thread">
+        <div class="turn-you">
+          <div class="you-wrap">
+            <div class="who right">you</div>
+            <div class="bubble">Suggest hotels that feel like a quiet morning with nowhere to be, and landmarks that suit a long unhurried walk.</div>
+          </div>
+        </div>
+        <div>
+          <div class="who">assistant</div>
+          <div class="assist">
+            <div class="a-col">
+              <div class="analysis">
+                <div class="ahead">
+                  <h2>Analysis</h2>
+                  <div class="share">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3v12"/>
+                      <path d="M7 8l5-5 5 5"/>
+                      <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+                    </svg>
+                    Share
+                  </div>
+                </div>
+                <p>Here's what the evidence showed for your two vibe-based requests.</p>
+                <h3>Top landmark matches for a long, unhurried walk</h3>
+                <p>15 landmarks matched strongly, led by <b>Yosemite National Park</b>. Five of the top results are Yosemite trails:</p>
+                <ul>
+                  <li><b>Four Mile Trail to Glacier Point</b></li>
+                  <li><b>Panorama Trail</b></li>
+                  <li><b>Vernal Fall (Mist Trail)</b></li>
+                  <li><b>Ostrander Lake</b></li>
+                  <li><b>Soda Springs &amp; Parson's Lodge</b></li>
+                </ul>
+                <p class="more">Also in the cards: <b>Cliff Walk</b> in Nice, and <b>West Island Way</b> on the Isle of Bute.</p>
+                <h3>Top hotel matches for a quiet morning</h3>
+                <p class="more">15 hotels, scores about 0.64–0.65. Strongest: <b>Craftsman Inn</b>, <b>Hotel Suisse</b>, <b>Sea Ranch Lodge</b>.</p>
+              </div>
+            </div>
+            <div class="places">
+              <div class="head">
+                <div>
+                  <h2>20 matching places</h2>
+                  <p>Records for this answer</p>
+                </div>
+                <div class="tools">
+                  <div class="seg"><b>Grid</b><i>List</i></div>
+                  <div class="select">Relevance</div>
+                </div>
+              </div>
+              <div class="grid">
+                <article class="card">
+                  <div class="shot">C</div>
+                  <div class="body">
+                    <span class="kind lm">Landmark</span>
+                    <h3>Cliff Walk</h3>
+                    <p class="where">Nice, France</p>
+                    <p class="desc">No description available.</p>
+                    <p class="addr"><b>Address:</b> Nice, France</p>
+                  </div>
+                </article>
+                <article class="card">
+                  <div class="shot">W</div>
+                  <div class="body">
+                    <span class="kind lm">Landmark</span>
+                    <h3>West Island Way</h3>
+                    <p class="where">Argyll and Bute, United Kingdom</p>
+                    <p class="desc">No description available.</p>
+                    <p class="addr"><b>Address:</b> Argyll and Bute</p>
+                  </div>
+                </article>
+                <article class="card">
+                  <div class="shot">H</div>
+                  <div class="body">
+                    <span class="kind ht">Hotel</span>
+                    <h3>Hotel Suisse</h3>
+                    <p class="where">Nice, France</p>
+                    <p class="desc">No description available.</p>
+                    <p class="addr"><b>Address:</b> Nice, France</p>
+                  </div>
+                </article>
+                <article class="card">
+                  <div class="shot">C</div>
+                  <div class="body">
+                    <span class="kind ht">Hotel</span>
+                    <h3>Craftsman Inn</h3>
+                    <p class="where">Calistoga, United States</p>
+                    <p class="desc">No description available.</p>
+                    <p class="addr"><b>Address:</b> Calistoga</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dock">
+        <div class="chips">
+          <div class="chip">Only Nice</div>
+          <div class="chip">Quieter hotels</div>
+          <div class="chip">Shorter walks</div>
+        </div>
+        <div class="composer">
+          Which of these are in Nice?
+          <div class="send" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"/>
+              <path d="M6 11l6-6 6 6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="dock-hint">Same search box, still on this page</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

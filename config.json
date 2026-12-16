@@ -29,9 +29,9 @@
     "collection": "_default"
   },
   "llm": {
-    "provider": "xai",
-    "base_url": "https://api.x.ai/v1",
-    "model": "grok-4.5-latest",
+    "provider": "inception",
+    "base_url": "https://api.inceptionlabs.ai/v1",
+    "model": "mercury-3",
     "api_key_env": "LLM_API_KEY",
     "timeout_s": 120
   },

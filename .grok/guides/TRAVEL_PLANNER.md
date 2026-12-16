@@ -8,8 +8,8 @@
 ## 1. Overview
 
 - **Purpose**: Let users describe travel preferences in natural language and receive destination recommendations from Zeus `travel-sample` data, with a floating Zeus trace debug panel.
-- **Scope**: Search UI, `/api/search`, trace panel. No settings wizard or chat history UI.
-- **Entry points**: `GET /`, `POST /api/search`, `GET /api/tool-order`, `GET /api/health`
+- **Scope**: Homepage search, the big chat (thread, history, new chat), place tiles and map, `/api/search`, `/api/place`, and the trace panel. No settings wizard.
+- **Entry points**: `GET /`, `POST /api/search`, `POST /api/place`, `GET /api/tool-order`, `GET /api/health`, `GET /api/zeus/health`
 
 ## 2. Architecture & Flow
 
@@ -77,7 +77,7 @@
 ## 4. How to Use
 
 - **Primary workflow**:
-  1. Type travel preferences in the multi-line search box (e.g. "warm beaches in Europe under $2000"). Shift+Enter adds a new line; Enter or the search button submits.
+  1. Type travel preferences in the multi-line search box (e.g. "warm beaches in Europe under $2000"). The empty box shows “4 days in Paris, mid-range hotels in London”, “Plan me a 3 day trip to LA”, and “What flights are there to Paris?”. Shift+Enter adds a new line; Enter or the search button submits. A search moves that same box into the big chat.
   2. While the search runs, the same circular button turns red (`btn-error`) and shows a spinning ring around a stop square (`aria-label="Cancel search"`). Click it to abort the in-flight request; the composer unlocks and no error toast is shown.
   3. View destination cards and AI summary.
   4. Open `/?debug=true` and use the lightning toggle (bottom-left) for the **zeus_client_chat_trace** inspector (CDN `latest`). The UI forwards that flag as `POST /api/search?debug=true`, which sets `rt.agent.run_turn(rewind=True)` so Zeus persists a verbose tape for Hub Rewind (see `.grok/guides/DEBUG_QUERY_REWIND.md`).
@@ -147,3 +147,4 @@
 | 2026-11-06 | Grok | `ZEUS_USERNAME`, bucket/scope/collection, and `HOST` override the file or bind address |
 | 2026-11-06 | Grok | Removed `config.example.json` and `config.dev.json`. `config.json` is the only config file |
 | 2026-11-06 | Grok | Basic auth identity is only `scope_credentials`. Top-level `zeus.username` and `zeus.password_env` are gone |
+| 2026-12-08 | Grok | Search placeholder keeps the Paris, London, and LA examples and adds “What flights are there to Paris?”. The guide now describes the big chat, place tiles, and `/api/place`. |
